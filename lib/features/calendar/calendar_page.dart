@@ -411,7 +411,7 @@ class _CalendarPageState
 
       body: ListView(
         padding:
-            const EdgeInsets.all(16),
+            const EdgeInsets.fromLTRB(16, 16, 16, 120),
 
         children: [
           AppCard(
@@ -440,13 +440,19 @@ class _CalendarPageState
             height: 24,
           ),
 
-          Text(
-            '${_selectedDate.year}年'
-            '${_selectedDate.month}月'
-            '${_selectedDate.day}日',
-
-            style:
-                theme.textTheme.titleLarge,
+          AppCard(
+            child: Row(
+              children: [
+                const Icon(Icons.event),
+                const SizedBox(width: 12),
+                Text(
+                  '${_selectedDate.year}年'
+                  '${_selectedDate.month}月'
+                  '${_selectedDate.day}日',
+                  style: theme.textTheme.titleLarge,
+                ),
+              ],
+            ),
           ),
 
           const SizedBox(
