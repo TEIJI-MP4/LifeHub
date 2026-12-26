@@ -40,6 +40,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   late final AnimationController _wiggle = AnimationController(vsync: this, duration: const Duration(milliseconds: 140))..repeat(reverse: true);
   bool _editing = false;
   Set<String> _hidden = {'progress'};
+  List<String> _order = ['top', 'quote', 'schedule', 'todo', 'progress'];
   int _completed = 0;
   int _total = 0;
   static const _labels = {
@@ -144,10 +145,12 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   Future<void> _loadLayout() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getStringList('home_hidden_widgets');
+    final savedOrder = prefs.getStringList('home_widget_order');
     final todos = await TodoStorage().load();
     if (!mounted) return;
     setState(() {
       if (saved != null) _hidden = saved.toSet();
+      if (savedOrder != null && savedOrder.isNotEmpty) _order = savedOrder;
       _total = todos.length;
       _completed = todos.where((t) => t.isCompleted).length;
     });
@@ -156,6 +159,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   Future<void> _saveLayout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('home_hidden_widgets', _hidden.toList());
+    await prefs.setStringList('home_widget_order', _order);
   }
 
   @override
@@ -238,6 +242,34 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     );
   }
 
+
+  Widget _block(String id, bool showDate, bool showWeather) {
+    switch (id) {
+      case 'top':
+        if (!showDate && !showWeather) return const SizedBox.shrink();
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (showDate) Expanded(child: _editable('date', DateCard(onTap: _editing ? () {} : widget.onDateTap))),
+              if (showDate && showWeather) const SizedBox(width: 8),
+              if (showWeather) Expanded(child: _editable('weather', WeatherCard(onTap: _editing ? () {} : widget.onWeatherTap, weather: _weather))),
+            ],
+          ),
+        );
+      case 'quote':
+        return _hidden.contains('quote') ? const SizedBox.shrink() : _editable('quote', const QuoteCard());
+      case 'schedule':
+        return _hidden.contains('schedule') ? const SizedBox.shrink() : _editable('schedule', ScheduleCard(onScheduleTap: _editing ? () {} : widget.onScheduleTap));
+      case 'todo':
+        return _hidden.contains('todo') ? const SizedBox.shrink() : _editable('todo', const TodoCard());
+      case 'progress':
+        return _hidden.contains('progress') ? const SizedBox.shrink() : _editable('progress', ProgressCard(completedCount: _completed, totalCount: _total));
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final showDate = !_hidden.contains('date');
@@ -270,36 +302,36 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (showDate || showWeather) ...[
-                IntrinsicHeight(
-                  child: Row(
-                    children: [
-                      if (showDate)
-                        Expanded(child: _editable('date', DateCard(onTap: _editing ? () {} : widget.onDateTap))),
-                      if (showDate && showWeather) const SizedBox(width: 12),
-                      if (showWeather)
-                        Expanded(child: _editable('weather', WeatherCard(onTap: _editing ? () {} : widget.onWeatherTap, weather: _weather))),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (!_hidden.contains('quote')) ...[
-                _editable('quote', const QuoteCard()),
-                const SizedBox(height: 16),
-              ],
-              if (!_hidden.contains('schedule')) ...[
-                _editable('schedule', ScheduleCard(onScheduleTap: _editing ? () {} : widget.onScheduleTap)),
-                const SizedBox(height: 16),
-              ],
-              if (!_hidden.contains('todo')) ...[
-                _editable('todo', const TodoCard()),
-                const SizedBox(height: 16),
-              ],
-              if (!_hidden.contains('progress')) ...[
-                _editable('progress', ProgressCard(completedCount: _completed, totalCount: _total)),
-                const SizedBox(height: 16),
-              ],
+              if (_editing)
+                ReorderableListView(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
+                  onReorder: (oldIndex, newIndex) {
+                    setState(() {
+                      if (newIndex > oldIndex) newIndex--;
+                      final item = _order.removeAt(oldIndex);
+                      _order.insert(newIndex, item);
+                    });
+                    _saveLayout();
+                  },
+                  children: [
+                    for (int i = 0; i < _order.length; i++)
+                      ReorderableDelayedDragStartListener(
+                        key: ValueKey(_order[i]),
+                        index: i,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _block(_order[i], showDate, showWeather),
+                        ),
+                      ),
+                  ],
+                )
+              else
+                for (final id in _order) ...[
+                  _block(id, showDate, showWeather),
+                  const SizedBox(height: 12),
+                ],
               if (_editing)
                 OutlinedButton.icon(
                   onPressed: _showAddSheet,
