@@ -11,6 +11,8 @@ import 'widgets/todo_card.dart';
 import 'widgets/weather_card.dart';
 import 'widgets/quote_card.dart';
 import 'widgets/schedule_card.dart';
+import 'widgets/progress_card.dart';
+import '../todo/services/todo_storage.dart';
 
 class HomePage extends StatefulWidget {
   final VoidCallback onWeatherTap;
@@ -34,12 +36,25 @@ class _HomePageState extends State<HomePage> {
       WeatherService();
 
   WeatherData? _weather;
+  bool _editing = false;
+  Set<String> _hidden = {'progress'};
+  int _completed = 0;
+  int _total = 0;
+  static const _labels = {
+    'date': '日付',
+    'weather': '天気',
+    'quote': '今日のひとこと',
+    'schedule': '予定',
+    'todo': 'ToDo',
+    'progress': '今日の目標',
+  };
 
   @override
   void initState() {
     super.initState();
 
     _loadWeather();
+    _loadLayout();
   }
 
   static const String _weatherCacheKey =
@@ -123,85 +138,158 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
 
-      appBar: AppBar(
-        backgroundColor:
-            Colors.transparent,
+  Future<void> _loadLayout() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList('home_hidden_widgets');
+    final todos = await TodoStorage().load();
+    if (!mounted) return;
+    setState(() {
+      if (saved != null) _hidden = saved.toSet();
+      _total = todos.length;
+      _completed = todos.where((t) => t.isCompleted).length;
+    });
+  }
 
-        surfaceTintColor:
-            Colors.transparent,
+  Future<void> _saveLayout() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('home_hidden_widgets', _hidden.toList());
+  }
 
-        elevation: 0,
-
-        title: const Text(
-          'LifeHub',
-        ),
-      ),
-
-      body: SingleChildScrollView(
-        child: Padding(
-          padding:
-              const EdgeInsets.all(16),
-
-          child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
-
-            children: [
-              IntrinsicHeight(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: DateCard(
-                        onTap:
-                            widget.onDateTap,
-                      ),
-                    ),
-
-                    const SizedBox(
-                      width: 16,
-                    ),
-
-                    Expanded(
-                      child: WeatherCard(
-                        onTap:
-                            widget.onWeatherTap,
-                        weather:
-                            _weather,
-                      ),
-                    ),
-                  ],
+  Widget _editable(String id, Widget child) {
+    return GestureDetector(
+      onLongPress: () => setState(() => _editing = true),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          child,
+          if (_editing)
+            Positioned(
+              top: -8,
+              left: -8,
+              child: Material(
+                color: Colors.grey.shade700,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () {
+                    setState(() => _hidden.add(id));
+                    _saveLayout();
+                  },
+                  child: const Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Icon(Icons.remove, size: 18, color: Colors.white),
+                  ),
                 ),
               ),
+            ),
+        ],
+      ),
+    );
+  }
 
-              const SizedBox(
-                height: 12,
-              ),
+  Future<void> _showAddSheet() async {
+    final hidden = _labels.keys.where(_hidden.contains).toList();
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('ウィジェットを追加', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 12),
+              if (hidden.isEmpty)
+                const Text('追加できるウィジェットはありません')
+              else
+                for (final id in hidden)
+                  ListTile(
+                    leading: const Icon(Icons.add_circle_outline),
+                    title: Text(_labels[id]!),
+                    onTap: () {
+                      setState(() => _hidden.remove(id));
+                      _saveLayout();
+                      Navigator.pop(sheetContext);
+                    },
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-              const QuoteCard(),
-
-              const SizedBox(
-                height: 16,
-              ),
-
-              ScheduleCard(
-                onScheduleTap:
-                    widget.onScheduleTap,
-              ),
-
-              const SizedBox(
-                height: 16,
-              ),
-
-              const TodoCard(),
-
-              const SizedBox(
-                height: 80,
-              ),
+  @override
+  Widget build(BuildContext context) {
+    final showDate = !_hidden.contains('date');
+    final showWeather = !_hidden.contains('weather');
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: const Text('LifeHub'),
+        actions: _editing
+            ? [
+                IconButton(onPressed: _showAddSheet, icon: const Icon(Icons.add)),
+                TextButton(
+                  onPressed: () => setState(() => _editing = false),
+                  child: const Text('完了'),
+                ),
+              ]
+            : [
+                TextButton(
+                  onPressed: () => setState(() => _editing = true),
+                  child: const Text('編集'),
+                ),
+              ],
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (showDate || showWeather) ...[
+                IntrinsicHeight(
+                  child: Row(
+                    children: [
+                      if (showDate)
+                        Expanded(child: _editable('date', DateCard(onTap: _editing ? () {} : widget.onDateTap))),
+                      if (showDate && showWeather) const SizedBox(width: 16),
+                      if (showWeather)
+                        Expanded(child: _editable('weather', WeatherCard(onTap: _editing ? () {} : widget.onWeatherTap, weather: _weather))),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (!_hidden.contains('quote')) ...[
+                _editable('quote', const QuoteCard()),
+                const SizedBox(height: 16),
+              ],
+              if (!_hidden.contains('schedule')) ...[
+                _editable('schedule', ScheduleCard(onScheduleTap: _editing ? () {} : widget.onScheduleTap)),
+                const SizedBox(height: 16),
+              ],
+              if (!_hidden.contains('todo')) ...[
+                _editable('todo', const TodoCard()),
+                const SizedBox(height: 16),
+              ],
+              if (!_hidden.contains('progress')) ...[
+                _editable('progress', ProgressCard(completedCount: _completed, totalCount: _total)),
+                const SizedBox(height: 16),
+              ],
+              if (_editing)
+                OutlinedButton.icon(
+                  onPressed: _showAddSheet,
+                  icon: const Icon(Icons.add),
+                  label: const Text('ウィジェットを追加'),
+                ),
+              const SizedBox(height: 80),
             ],
           ),
         ),
