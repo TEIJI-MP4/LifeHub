@@ -448,12 +448,12 @@ class _AppShellState
                   end: Alignment.bottomCenter,
                   colors: isDark
                       ? [
-                          Colors.black.withValues(alpha: 0.38),
-                          Colors.black.withValues(alpha: 0.52),
+                          Colors.black.withValues(alpha: 0.14),
+                          Colors.black.withValues(alpha: 0.26),
                         ]
                       : [
-                          Colors.white.withValues(alpha: 0.42),
-                          Colors.white.withValues(alpha: 0.58),
+                          Colors.white.withValues(alpha: 0.16),
+                          Colors.white.withValues(alpha: 0.30),
                         ],
                 ),
               ),
