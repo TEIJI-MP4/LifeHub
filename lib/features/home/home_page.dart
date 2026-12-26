@@ -43,6 +43,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   bool _editing = false;
   Set<String> _hidden = {'progress', 'clock', 'battery'};
   List<String> _order = ['top', 'clock', 'battery', 'quote', 'schedule', 'todo', 'progress'];
+  Map<String, double> _heights = {};
+  Set<String> _half = {};
   int _completed = 0;
   int _total = 0;
   static const _labels = {
@@ -150,10 +152,14 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getStringList('home_hidden_widgets');
     final savedOrder = prefs.getStringList('home_widget_order');
+    final savedSizes = prefs.getString('home_widget_sizes');
+    final savedHalf = prefs.getStringList('home_widget_half');
     final todos = await TodoStorage().load();
     if (!mounted) return;
     setState(() {
       if (saved != null) _hidden = saved.toSet();
+      if (savedSizes != null) { try { _heights = (jsonDecode(savedSizes) as Map).map((k, v) => MapEntry(k.toString(), (v as num).toDouble())); } catch (_) {} }
+      if (savedHalf != null) _half = savedHalf.toSet();
       if (savedOrder != null && savedOrder.isNotEmpty) { _order = savedOrder; for (final id in ['top','clock','battery','quote','schedule','todo','progress']) { if (!_order.contains(id)) _order.add(id); } }
       _total = todos.length;
       _completed = todos.where((t) => t.isCompleted).length;
@@ -164,6 +170,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList('home_hidden_widgets', _hidden.toList());
     await prefs.setStringList('home_widget_order', _order);
+    await prefs.setString('home_widget_sizes', jsonEncode(_heights));
+    await prefs.setStringList('home_widget_half', _half.toList());
   }
 
   @override
@@ -179,6 +187,23 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         clipBehavior: Clip.none,
         children: [
           child,
+          if (_editing)
+            Positioned(
+              bottom: -8,
+              right: -8,
+              child: GestureDetector(
+                onPanUpdate: (d) {
+                  setState(() {
+                    final current = _heights[id] ?? 120;
+                    _heights[id] = (current + d.delta.dy).clamp(84, 280);
+                    if (d.delta.dx < -6) _half.add(id);
+                    if (d.delta.dx > 6) _half.remove(id);
+                  });
+                },
+                onPanEnd: (_) => _saveLayout(),
+                child: const Material(color: Colors.grey, shape: CircleBorder(), child: Padding(padding: EdgeInsets.all(4), child: Icon(Icons.open_in_full, size: 16, color: Colors.white))),
+              ),
+            ),
           if (_editing)
             Positioned(
               top: -8,
@@ -202,14 +227,17 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         ],
       ),
     );
-    if (!_editing) return content;
+    Widget sized = content;
+    if (_heights.containsKey(id)) sized = SizedBox(height: _heights[id], child: content);
+    if (_half.contains(id)) sized = Align(alignment: Alignment.centerLeft, child: FractionallySizedBox(widthFactor: 0.5, child: sized));
+    if (!_editing) return sized;
     return AnimatedBuilder(
       animation: _wiggle,
       builder: (context, child) => Transform.rotate(
         angle: math.sin(_wiggle.value * math.pi * 2) * 0.004,
         child: child,
       ),
-      child: content,
+      child: sized,
     );
   }
 
