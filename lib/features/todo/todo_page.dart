@@ -237,6 +237,7 @@ class _TodoPageState
                           todos: _todos,
                           onChanged: _updateTodo,
                           onTap: _showTodoActions,
+                          onDelete: _deleteTodo,
                         ),
                       ],
                     ),

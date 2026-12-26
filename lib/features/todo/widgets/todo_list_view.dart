@@ -13,12 +13,14 @@ class TodoListView extends StatelessWidget {
   final Future<void> Function(
     TodoData,
   ) onTap;
+  final Future<void> Function(TodoData) onDelete;
 
   const TodoListView({
     super.key,
     required this.todos,
     required this.onChanged,
     required this.onTap,
+    required this.onDelete,
   });
 
   @override
@@ -79,6 +81,11 @@ class TodoListView extends StatelessWidget {
                       ],
                     ),
 
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline, color: Color(0xFFD92D20)),
+                tooltip: '削除',
+                onPressed: () => onDelete(todo),
+              ),
               onTap: () => onTap(todo),
             ),
           ),
