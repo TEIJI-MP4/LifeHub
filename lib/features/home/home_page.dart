@@ -333,11 +333,18 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         title: const Text('LifeHub'),
         actions: _editing
             ? [
-                IconButton(onPressed: _showAddSheet, icon: const Icon(Icons.add)),
-                TextButton(
+                IconButton.filled(
+                  onPressed: _showAddSheet,
+                  style: IconButton.styleFrom(backgroundColor: Colors.black54, foregroundColor: Colors.white),
+                  icon: const Icon(Icons.add),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
                   onPressed: () => setState(() => _editing = false),
+                  style: FilledButton.styleFrom(backgroundColor: Colors.black87, foregroundColor: Colors.white),
                   child: const Text('完了'),
                 ),
+                const SizedBox(width: 8),
               ]
             : const [],
       ),
