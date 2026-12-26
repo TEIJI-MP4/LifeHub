@@ -71,6 +71,7 @@ class EventData {
       ),
       startTime:
           json['startTime'] as String?,
+      category: json['category'] as String? ?? 'プライベート',
       repeatType: RepeatType.values.firstWhere(
         (type) =>
             type.name == json['repeatType'],
