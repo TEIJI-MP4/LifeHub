@@ -28,7 +28,7 @@ class AppTheme {
 
     final secondaryTextColor = isDark
         ? const Color(0xFFD1D5DB)
-        : const Color(0xFF4B5563);
+        : const Color(0xFF1F2937);
 
     return ThemeData(
       useMaterial3: true,
@@ -83,7 +83,7 @@ class AppTheme {
           fontSize: 13,
           color: isDark
               ? const Color(0xFF9CA3AF)
-              : const Color(0xFF6B7280),
+              : const Color(0xFF111827),
         ),
       ),
 
