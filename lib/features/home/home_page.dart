@@ -289,12 +289,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   child: const Text('完了'),
                 ),
               ]
-            : [
-                TextButton(
-                  onPressed: () => setState(() => _editing = true),
-                  child: const Text('編集'),
-                ),
-              ],
+            : const [],
       ),
       body: SingleChildScrollView(
         child: Padding(
