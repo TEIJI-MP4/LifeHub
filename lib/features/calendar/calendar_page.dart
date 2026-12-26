@@ -1,0 +1,576 @@
+import 'package:flutter/material.dart';
+
+import '../../shared/widgets/app_card.dart';
+import 'models/event_data.dart';
+import 'services/event_storage.dart';
+
+class CalendarPage extends StatefulWidget {
+  const CalendarPage({super.key});
+
+  @override
+  State<CalendarPage> createState() =>
+      _CalendarPageState();
+}
+
+class _CalendarPageState
+    extends State<CalendarPage> {
+  final _storage = EventStorage();
+
+  DateTime _selectedDate = DateTime.now();
+  List<EventData> _events = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEvents();
+  }
+
+  Future<void> _loadEvents() async {
+    final events = await _storage.load();
+
+    if (!mounted) return;
+
+    setState(() {
+      _events = events;
+    });
+  }
+
+  List<EventData> get _todayEvents {
+    final events = _events
+        .where(
+          (event) =>
+              event.occursOn(_selectedDate),
+        )
+        .toList();
+
+    events.sort((a, b) {
+      if (a.startTime == null) return 1;
+      if (b.startTime == null) return -1;
+
+      return a.startTime!.compareTo(
+        b.startTime!,
+      );
+    });
+
+    return events;
+  }
+
+  Future<void> _addEvent() async {
+    final event =
+        await _showEventDialog();
+
+    if (event == null) return;
+
+    setState(() {
+      _events.add(event);
+    });
+
+    await _storage.save(_events);
+  }
+
+  Future<void> _editEvent(
+    EventData event,
+  ) async {
+    final edited =
+        await _showEventDialog(
+      event: event,
+    );
+
+    if (edited == null) return;
+
+    final index =
+        _events.indexOf(event);
+
+    if (index == -1) return;
+
+    setState(() {
+      _events[index] = edited;
+    });
+
+    await _storage.save(_events);
+  }
+
+  Future<void> _deleteEvent(
+    EventData event,
+  ) async {
+    final result =
+        await showDialog<bool>(
+      context: context,
+
+      builder: (context) {
+        return AlertDialog(
+          title: const Text(
+            '予定を削除しますか？',
+          ),
+
+          content: Text(
+            '「${event.title}」を削除します。',
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(
+                context,
+                false,
+              ),
+
+              child: const Text(
+                'キャンセル',
+              ),
+            ),
+
+            FilledButton(
+              onPressed: () =>
+                  Navigator.pop(
+                context,
+                true,
+              ),
+
+              child: const Text(
+                '削除',
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (result != true) return;
+
+    setState(() {
+      _events.remove(event);
+    });
+
+    await _storage.save(_events);
+  }
+
+  Future<EventData?> _showEventDialog({
+    EventData? event,
+  }) async {
+    final titleController =
+        TextEditingController(
+      text: event?.title ?? '',
+    );
+
+    String? selectedTime =
+        event?.startTime;
+
+    RepeatType repeatType =
+        event?.repeatType ??
+            RepeatType.none;
+
+    final result =
+        await showDialog<EventData>(
+      context: context,
+
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (
+            context,
+            setDialogState,
+          ) {
+            return AlertDialog(
+              title: Text(
+                event == null
+                    ? '予定を追加'
+                    : '予定を編集',
+              ),
+
+              content:
+                  SingleChildScrollView(
+                child: Column(
+                  mainAxisSize:
+                      MainAxisSize.min,
+
+                  children: [
+                    TextField(
+                      controller:
+                          titleController,
+
+                      autofocus: true,
+
+                      decoration:
+                          const InputDecoration(
+                        labelText: '予定',
+
+                        hintText:
+                            '例：獣医生理学',
+                      ),
+                    ),
+
+                    const SizedBox(
+                      height: 16,
+                    ),
+
+                    ListTile(
+                      contentPadding:
+                          EdgeInsets.zero,
+
+                      leading: const Icon(
+                        Icons.access_time,
+                      ),
+
+                      title: const Text(
+                        '時刻',
+                      ),
+
+                      subtitle: Text(
+                        selectedTime ??
+                            '時刻なし',
+                      ),
+
+                      onTap: () async {
+                        final time =
+                            await showTimePicker(
+                          context: context,
+
+                          initialTime:
+                              TimeOfDay.now(),
+                        );
+
+                        if (time == null) {
+                          return;
+                        }
+
+                        setDialogState(() {
+                          selectedTime =
+                              time.format(
+                            context,
+                          );
+                        });
+                      },
+                    ),
+
+                    DropdownButtonFormField<
+                        RepeatType>(
+                      initialValue:
+                          repeatType,
+
+                      decoration:
+                          const InputDecoration(
+                        labelText:
+                            '繰り返し',
+                      ),
+
+                      items: const [
+                        DropdownMenuItem(
+                          value:
+                              RepeatType.none,
+
+                          child: Text(
+                            '繰り返さない',
+                          ),
+                        ),
+
+                        DropdownMenuItem(
+                          value:
+                              RepeatType.daily,
+
+                          child: Text(
+                            '毎日',
+                          ),
+                        ),
+
+                        DropdownMenuItem(
+                          value:
+                              RepeatType.weekly,
+
+                          child: Text(
+                            '毎週',
+                          ),
+                        ),
+
+                        DropdownMenuItem(
+                          value:
+                              RepeatType.monthly,
+
+                          child: Text(
+                            '毎月',
+                          ),
+                        ),
+                      ],
+
+                      onChanged: (value) {
+                        if (value == null) {
+                          return;
+                        }
+
+                        setDialogState(() {
+                          repeatType =
+                              value;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              actions: [
+                TextButton(
+                  onPressed: () =>
+                      Navigator.pop(
+                    context,
+                  ),
+
+                  child: const Text(
+                    'キャンセル',
+                  ),
+                ),
+
+                FilledButton(
+                  onPressed: () {
+                    final title =
+                        titleController
+                            .text
+                            .trim();
+
+                    if (title.isEmpty) {
+                      return;
+                    }
+
+                    Navigator.pop(
+                      context,
+
+                      EventData(
+                        id: event?.id ??
+                            DateTime.now()
+                                .millisecondsSinceEpoch
+                                .toString(),
+
+                        title: title,
+
+                        date: event?.date ??
+                            _selectedDate,
+
+                        startTime:
+                            selectedTime,
+
+                        repeatType:
+                            repeatType,
+                      ),
+                    );
+                  },
+
+                  child: Text(
+                    event == null
+                        ? '追加'
+                        : '保存',
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    titleController.dispose();
+
+    return result;
+  }
+
+  String _repeatText(
+    RepeatType type,
+  ) {
+    return switch (type) {
+      RepeatType.none => '',
+      RepeatType.daily => '毎日',
+      RepeatType.weekly => '毎週',
+      RepeatType.monthly => '毎月',
+    };
+  }
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) {
+    final theme =
+        Theme.of(context);
+
+    final events =
+        _todayEvents;
+
+    return Scaffold(
+      backgroundColor:
+          Colors.transparent,
+
+      appBar: AppBar(
+        backgroundColor:
+            Colors.transparent,
+
+        surfaceTintColor:
+            Colors.transparent,
+
+        elevation: 0,
+
+        title: const Text(
+          'Calendar',
+        ),
+      ),
+
+      body: ListView(
+        padding:
+            const EdgeInsets.all(16),
+
+        children: [
+          AppCard(
+            padding: EdgeInsets.zero,
+
+            child: CalendarDatePicker(
+              initialDate:
+                  _selectedDate,
+
+              firstDate:
+                  DateTime(2020),
+
+              lastDate:
+                  DateTime(2035),
+
+              onDateChanged: (date) {
+                setState(() {
+                  _selectedDate =
+                      date;
+                });
+              },
+            ),
+          ),
+
+          const SizedBox(
+            height: 24,
+          ),
+
+          Text(
+            '${_selectedDate.year}年'
+            '${_selectedDate.month}月'
+            '${_selectedDate.day}日',
+
+            style:
+                theme.textTheme.titleLarge,
+          ),
+
+          const SizedBox(
+            height: 16,
+          ),
+
+          if (events.isEmpty)
+            const AppCard(
+              child: Padding(
+                padding:
+                    EdgeInsets.all(24),
+
+                child: Center(
+                  child: Text(
+                    'この日の予定はありません',
+                  ),
+                ),
+              ),
+            ),
+
+          ...events.map(
+            (event) {
+              final repeat =
+                  _repeatText(
+                event.repeatType,
+              );
+
+              return Padding(
+                padding:
+                    const EdgeInsets.only(
+                  bottom: 12,
+                ),
+
+                child: AppCard(
+                  padding:
+                      EdgeInsets.zero,
+
+                  child: ListTile(
+                    leading: SizedBox(
+                      width: 55,
+
+                      child: Text(
+                        event.startTime ??
+                            '—',
+                      ),
+                    ),
+
+                    title: Text(
+                      event.title,
+                    ),
+
+                    subtitle:
+                        repeat.isEmpty
+                            ? null
+                            : Text(
+                                repeat,
+                              ),
+
+                    onTap: () =>
+                        _editEvent(
+                      event,
+                    ),
+
+                    trailing:
+                        IconButton(
+                      icon: const Icon(
+                        Icons
+                            .delete_outline,
+                      ),
+
+                      onPressed: () =>
+                          _deleteEvent(
+                        event,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(
+            height: 4,
+          ),
+
+          FilledButton.icon(
+            onPressed: _addEvent,
+
+            icon: const Icon(
+              Icons.add,
+            ),
+
+            label: const Text(
+              'この日に予定を追加',
+            ),
+
+            style:
+                FilledButton.styleFrom(
+              backgroundColor:
+                  Colors.grey.shade700,
+
+              foregroundColor:
+                  Colors.white,
+
+              minimumSize:
+                  const Size.fromHeight(
+                52,
+              ),
+
+              shape:
+                  RoundedRectangleBorder(
+                borderRadius:
+                    BorderRadius.circular(
+                  16,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(
+            height: 80,
+          ),
+        ],
+      ),
+    );
+  }
+}
