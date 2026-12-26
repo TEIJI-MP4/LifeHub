@@ -192,10 +192,13 @@ class _TodoPageState
           title: const Text('ToDo'),
         ),
 
-        floatingActionButton:
-            FloatingActionButton(
-          onPressed: _addTodo,
-          child: const Icon(Icons.add),
+        floatingActionButton: Padding(
+          // 下部ナビと重ならないよう上にずらす
+          padding: const EdgeInsets.only(bottom: 88),
+          child: FloatingActionButton(
+            onPressed: _addTodo,
+            child: const Icon(Icons.add),
+          ),
         ),
 
         body: _todos.isEmpty

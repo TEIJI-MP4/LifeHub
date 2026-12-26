@@ -16,22 +16,28 @@ class TodoStorage {
         prefs.getStringList(_storageKey);
 
     if (savedTodos == null) {
-      final defaultTodos = [
-        TodoData(title: 'レポートを書く'),
-        TodoData(title: '買い物に行く'),
-        TodoData(title: 'メールを確認する'),
-      ];
-
-      await save(defaultTodos);
-
-      return defaultTodos;
+      return [];
     }
 
-    return savedTodos.map((todo) {
+    final todos = savedTodos.map((todo) {
       return TodoData.fromJson(
         jsonDecode(todo),
       );
     }).toList();
+
+    // 以前のサンプルToDoだけが残っている場合は空にする
+    const sampleTitles = {
+      'レポートを書く',
+      '買い物に行く',
+      'メールを確認する',
+    };
+    if (todos.length == sampleTitles.length &&
+        todos.every((todo) => sampleTitles.contains(todo.title))) {
+      await save([]);
+      return [];
+    }
+
+    return todos;
   }
 
   Future<void> save(
