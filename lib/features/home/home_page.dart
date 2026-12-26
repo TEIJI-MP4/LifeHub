@@ -319,6 +319,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
+        centerTitle: false,
         title: const Text('LifeHub'),
         actions: _editing
             ? [
