@@ -7,3 +7,5 @@
 ログインしなくても、そのまま使えます。
 
 天気データ: [Open-Meteo](https://open-meteo.com/)
+
+<!-- deploy retry 2026-12-26 -->
