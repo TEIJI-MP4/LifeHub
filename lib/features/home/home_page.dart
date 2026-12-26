@@ -190,7 +190,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         fit: _heights.containsKey(id) ? StackFit.expand : StackFit.loose,
         clipBehavior: Clip.none,
         children: [
-          child,
+          if (_heights.containsKey(id)) Positioned.fill(child: child) else child,
           if (_editing)
             Positioned(
               bottom: -8,
