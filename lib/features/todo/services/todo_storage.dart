@@ -19,11 +19,12 @@ class TodoStorage {
       return [];
     }
 
-    final todos = savedTodos.map((todo) {
-      return TodoData.fromJson(
-        jsonDecode(todo),
-      );
-    }).toList();
+    final todos = <TodoData>[];
+    for (final item in savedTodos) {
+      try {
+        todos.add(TodoData.fromJson(jsonDecode(item)));
+      } catch (_) {}
+    }
 
     // 以前のサンプルToDoだけが残っている場合は空にする
     const sampleTitles = {

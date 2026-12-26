@@ -22,11 +22,13 @@ class EventStorage {
       return [];
     }
 
-    return savedEvents.map((event) {
-      return EventData.fromJson(
-        jsonDecode(event),
-      );
-    }).toList();
+    final result = <EventData>[];
+    for (final item in savedEvents) {
+      try {
+        result.add(EventData.fromJson(jsonDecode(item)));
+      } catch (_) {}
+    }
+    return result;
   }
 
   Future<void> save(

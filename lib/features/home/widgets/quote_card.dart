@@ -5,6 +5,16 @@ import '../../../shared/widgets/app_card.dart';
 class QuoteCard extends StatelessWidget {
   const QuoteCard({super.key});
 
+  static const _quotes = [
+    '小さな一歩でも、昨日より前へ。',
+    '今日も自分のペースで大丈夫。',
+    '休むことも、前に進む力だよ。',
+    'できたことを、ひとつ数えてみよう。',
+    '焦らなくていい。積み重ねが味方だよ。',
+    '今日の自分に、やさしくね。',
+    '一歩ずつで、ちゃんと届くよ。',
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme =
@@ -72,7 +82,7 @@ class QuoteCard extends StatelessWidget {
                 const SizedBox(height: 2),
 
                 Text(
-                  '小さな一歩でも、昨日より前へ。',
+                  _quotes[DateTime.now().day % _quotes.length],
 
                   maxLines: 1,
 

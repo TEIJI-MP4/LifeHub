@@ -80,14 +80,27 @@ class _ScheduleCardState
         TimeOfDay.now().minute;
 
     ScheduleData? nextSchedule;
-
+    var isOngoing = false;
     for (final schedule in _schedules) {
-      if (schedule.startMinutes >
-          currentMinutes) {
+      if (schedule.startMinutes <= currentMinutes &&
+          currentMinutes < schedule.endMinutes) {
         nextSchedule = schedule;
+        isOngoing = true;
         break;
       }
     }
+    if (nextSchedule == null) {
+      for (final schedule in _schedules) {
+        if (schedule.startMinutes > currentMinutes) {
+          nextSchedule = schedule;
+          break;
+        }
+      }
+    }
+    final upcoming = _schedules
+        .where((s) => s.startMinutes > currentMinutes && s != nextSchedule)
+        .take(2)
+        .toList();
 
     return AppCard(
       child: Column(
@@ -102,7 +115,7 @@ class _ScheduleCardState
 
             children: [
               Text(
-                '次の予定',
+                isOngoing ? '進行中の予定' : '次の予定',
 
                 style: Theme.of(context)
                     .textTheme
@@ -141,6 +154,18 @@ class _ScheduleCardState
                   .titleMedium,
             ),
 
+          if (upcoming.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('このあと', style: Theme.of(context).textTheme.bodySmall),
+            for (final s in upcoming)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  '${s.startHour.toString().padLeft(2, '0')}:${s.startMinute.toString().padLeft(2, '0')}  ${s.title}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+          ],
           const SizedBox(
             height: 24,
           ),

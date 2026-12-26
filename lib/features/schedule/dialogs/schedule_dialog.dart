@@ -82,6 +82,14 @@ Future<ScheduleData?> showScheduleDialog({
                 end == null) {
               return;
             }
+            final startMin = start!.hour * 60 + start!.minute;
+            final endMin = end!.hour * 60 + end!.minute;
+            if (endMin <= startMin) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('終了時刻は開始時刻より後にしてね')),
+              );
+              return;
+            }
 
             Navigator.pop(
               context,

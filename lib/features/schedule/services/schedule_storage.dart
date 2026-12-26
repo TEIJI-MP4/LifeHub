@@ -16,17 +16,16 @@ class ScheduleStorage {
         prefs.getStringList(_storageKey);
 
     if (savedSchedules == null) {
-      return _defaultSchedules;
+      return [];
     }
 
-    return savedSchedules
-        .map(
-          (schedule) =>
-              ScheduleData.fromJson(
-            jsonDecode(schedule),
-          ),
-        )
-        .toList();
+    final result = <ScheduleData>[];
+    for (final item in savedSchedules) {
+      try {
+        result.add(ScheduleData.fromJson(jsonDecode(item)));
+      } catch (_) {}
+    }
+    return result;
   }
 
   Future<void> save(
