@@ -37,7 +37,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       WeatherService();
 
   WeatherData? _weather;
-  late final AnimationController _wiggle = AnimationController(vsync: this, duration: const Duration(milliseconds: 140))..repeat(reverse: true);
+  late final AnimationController _wiggle = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))..repeat(reverse: true);
   bool _editing = false;
   Set<String> _hidden = {'progress'};
   List<String> _order = ['top', 'quote', 'schedule', 'todo', 'progress'];
@@ -202,7 +202,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     return AnimatedBuilder(
       animation: _wiggle,
       builder: (context, child) => Transform.rotate(
-        angle: math.sin(_wiggle.value * math.pi * 2) * 0.012,
+        angle: math.sin(_wiggle.value * math.pi * 2) * 0.004,
         child: child,
       ),
       child: content,
