@@ -45,7 +45,7 @@ class AppTheme {
       // =========================
 
       textTheme:
-          GoogleFonts.notoSansTextTheme().apply(fontWeightDelta: 2)
+          GoogleFonts.notoSansTextTheme()
               .copyWith(
         headlineMedium:
             GoogleFonts.notoSans(
