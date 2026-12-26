@@ -194,7 +194,7 @@ class _TodoPageState
 
         floatingActionButton: Padding(
           // 下部ナビと重ならないよう上にずらす
-          padding: const EdgeInsets.only(bottom: 88),
+          padding: const EdgeInsets.only(bottom: 120),
           child: FloatingActionButton(
             onPressed: _addTodo,
             child: const Icon(Icons.add),
