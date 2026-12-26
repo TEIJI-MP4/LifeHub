@@ -39,7 +39,7 @@ class AppCard extends StatelessWidget {
                     alpha: 0.34,
                   )
                 : Colors.white.withValues(
-                    alpha: 0.42,
+                    alpha: 0.36,
                   ),
 
             borderRadius:

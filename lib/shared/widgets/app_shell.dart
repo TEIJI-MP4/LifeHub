@@ -452,8 +452,8 @@ class _AppShellState
                           Colors.black.withValues(alpha: 0.26),
                         ]
                       : [
-                          Colors.white.withValues(alpha: 0.16),
-                          Colors.white.withValues(alpha: 0.30),
+                          Colors.white.withValues(alpha: 0.06),
+                          Colors.white.withValues(alpha: 0.14),
                         ],
                 ),
               ),
