@@ -52,35 +52,40 @@ class AppTheme {
       // =========================
 
       textTheme:
-          GoogleFonts.notoSansTextTheme()
+          GoogleFonts.notoSansTextTheme().apply(fontWeightDelta: 2)
               .copyWith(
         headlineMedium:
             GoogleFonts.notoSans(
           fontSize: 28,
+          fontWeight: FontWeight.w700,
           color: textColor,
         ),
 
         titleLarge:
             GoogleFonts.notoSans(
           fontSize: 22,
+          fontWeight: FontWeight.w700,
           color: textColor,
         ),
 
         titleMedium:
             GoogleFonts.notoSans(
           fontSize: 16,
+          fontWeight: FontWeight.w700,
           color: secondaryTextColor,
         ),
 
         bodyLarge:
             GoogleFonts.notoSans(
           fontSize: 15,
+          fontWeight: FontWeight.w700,
           color: secondaryTextColor,
         ),
 
         bodyMedium:
             GoogleFonts.notoSans(
           fontSize: 13,
+          fontWeight: FontWeight.w700,
           color: isDark
               ? const Color(0xFF9CA3AF)
               : const Color(0xFF111827),
@@ -104,6 +109,7 @@ class AppTheme {
         titleTextStyle:
             GoogleFonts.notoSans(
           fontSize: 28,
+          fontWeight: FontWeight.w700,
           color: textColor,
         ),
 
