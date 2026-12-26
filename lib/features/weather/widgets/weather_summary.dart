@@ -56,7 +56,7 @@ class WeatherSummary extends StatelessWidget {
               children: [
                 Text(
                   '${weather.currentTemperature}°',
-                  style: theme.textTheme.displaySmall,
+                  style: theme.textTheme.displaySmall?.copyWith(color: theme.textTheme.titleLarge?.color, fontWeight: FontWeight.w700),
                 ),
 
                 Text(
