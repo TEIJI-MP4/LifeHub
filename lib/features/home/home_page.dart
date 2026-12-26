@@ -201,7 +201,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   });
                 },
                 onPanEnd: (_) => _saveLayout(),
-                child: const Material(color: Colors.grey, shape: CircleBorder(), child: Padding(padding: EdgeInsets.all(4), child: Icon(Icons.open_in_full, size: 16, color: Colors.white))),
+                child: SizedBox(width: 44, height: 44, child: CustomPaint(painter: _BananaHandlePainter())),
               ),
             ),
           if (_editing)
@@ -377,4 +377,27 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       ),
     );
   }
+}
+
+
+class _BananaHandlePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10
+      ..strokeCap = StrokeCap.round;
+    final rect = Rect.fromCircle(center: Offset(size.width * 0.15, size.height * 0.15), radius: size.width * 0.72);
+    canvas.drawArc(rect, 0.15, 1.25, false, paint);
+    final border = Paint()
+      ..color = Colors.black.withValues(alpha: 0.18)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, 0.15, 1.25, false, border);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
