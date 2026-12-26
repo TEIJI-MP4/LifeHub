@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/widgets/app_card.dart';
 import 'models/event_data.dart';
@@ -18,11 +19,24 @@ class _CalendarPageState
 
   DateTime _selectedDate = DateTime.now();
   List<EventData> _events = [];
+  List<String> _genres = ['プライベート', 'ファミリー', '学校', '趣味', 'バイト'];
 
   @override
   void initState() {
     super.initState();
     _loadEvents();
+    _loadGenres();
+  }
+
+  Future<void> _loadGenres() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList('calendar_genres');
+    if (saved != null && saved.isNotEmpty && mounted) setState(() => _genres = saved);
+  }
+
+  Future<void> _saveGenres() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('calendar_genres', _genres);
   }
 
   Future<void> _loadEvents() async {
@@ -159,6 +173,8 @@ class _CalendarPageState
     RepeatType repeatType =
         event?.repeatType ??
             RepeatType.none;
+    String category = event?.category ?? _genres.first;
+    if (!_genres.contains(category)) category = _genres.first;
 
     final result =
         await showDialog<EventData>(
@@ -242,6 +258,28 @@ class _CalendarPageState
                       },
                     ),
 
+                    DropdownButtonFormField<String>(
+                      initialValue: category,
+                      decoration: const InputDecoration(labelText: 'ジャンル'),
+                      items: [for (final g in _genres) DropdownMenuItem(value: g, child: Text(g))],
+                      onChanged: (value) { if (value != null) setDialogState(() => category = value); },
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.add),
+                        label: const Text('ジャンルを追加'),
+                        onPressed: () async {
+                          final controller = TextEditingController();
+                          final name = await showDialog<String>(context: context, builder: (c) => AlertDialog(title: const Text('ジャンルを追加'), content: TextField(controller: controller, autofocus: true, decoration: const InputDecoration(hintText: '例：サークル')), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('キャンセル')), FilledButton(onPressed: () => Navigator.pop(c, controller.text.trim()), child: const Text('追加'))]));
+                          if (name != null && name.isNotEmpty && !_genres.contains(name)) {
+                            setState(() => _genres = [..._genres, name]);
+                            await _saveGenres();
+                            setDialogState(() => category = name);
+                          }
+                        },
+                      ),
+                    ),
                     DropdownButtonFormField<
                         RepeatType>(
                       initialValue:
@@ -348,6 +386,7 @@ class _CalendarPageState
 
                         repeatType:
                             repeatType,
+                        category: category,
                       ),
                     );
                   },
@@ -504,12 +543,7 @@ class _CalendarPageState
                       event.title,
                     ),
 
-                    subtitle:
-                        repeat.isEmpty
-                            ? null
-                            : Text(
-                                repeat,
-                              ),
+                    subtitle: Text(repeat.isEmpty ? event.category : '${event.category}・$repeat'),
 
                     onTap: () =>
                         _editEvent(

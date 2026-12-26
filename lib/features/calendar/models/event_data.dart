@@ -11,6 +11,7 @@ class EventData {
   final DateTime date;
   final String? startTime;
   final RepeatType repeatType;
+  final String category;
 
   const EventData({
     required this.id,
@@ -18,6 +19,7 @@ class EventData {
     required this.date,
     this.startTime,
     this.repeatType = RepeatType.none,
+    this.category = 'プライベート',
   });
 
   bool occursOn(DateTime target) {
@@ -54,6 +56,7 @@ class EventData {
       'date': date.toIso8601String(),
       'startTime': startTime,
       'repeatType': repeatType.name,
+      'category': category,
     };
   }
 
