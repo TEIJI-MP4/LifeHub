@@ -278,7 +278,8 @@ class _WeatherPageState
                     if (_selectedLocationIndex > 0)
                       Align(
                         alignment: Alignment.centerRight,
-                        child: TextButton.icon(
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD92D20), foregroundColor: Colors.white),
                           onPressed: _deleteSelectedLocation,
                           icon: const Icon(Icons.delete_outline),
                           label: const Text('この地点を削除'),

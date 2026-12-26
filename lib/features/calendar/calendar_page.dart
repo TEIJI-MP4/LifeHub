@@ -264,9 +264,27 @@ class _CalendarPageState
                       items: [for (final g in _genres) DropdownMenuItem(value: g, child: Text(g))],
                       onChanged: (value) { if (value != null) setDialogState(() => category = value); },
                     ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
+                    Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                      TextButton.icon(
+                        icon: const Icon(Icons.delete_outline),
+                        label: const Text('ジャンルを削除'),
+                        onPressed: _genres.length <= 1 ? null : () async {
+                          final target = category;
+                          final ok = await showDialog<bool>(context: context, builder: (c) => AlertDialog(title: Text('「$target」を削除する？'), content: const Text('このジャンルの予定は、残っている最初のジャンルへ移るよ。'), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('やめる')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('削除'))]));
+                          if (ok == true) {
+                            final remaining = _genres.where((g) => g != target).toList();
+                            final fallback = remaining.first;
+                            setState(() {
+                              _genres = remaining;
+                              _events = [for (final e in _events) e.category == target ? EventData(id: e.id, title: e.title, date: e.date, startTime: e.startTime, repeatType: e.repeatType, category: fallback) : e];
+                            });
+                            await _saveGenres();
+                            await _storage.save(_events);
+                            setDialogState(() => category = fallback);
+                          }
+                        },
+                      ),
+                      TextButton.icon(
                         icon: const Icon(Icons.add),
                         label: const Text('ジャンルを追加'),
                         onPressed: () async {
@@ -279,7 +297,7 @@ class _CalendarPageState
                           }
                         },
                       ),
-                    ),
+                    ]),
                     DropdownButtonFormField<
                         RepeatType>(
                       initialValue:

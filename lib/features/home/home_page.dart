@@ -203,7 +203,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   });
                 },
                 onPanEnd: (_) => _saveLayout(),
-                child: SizedBox(width: 56, height: 56, child: CustomPaint(painter: _BananaHandlePainter())),
+                child: const SizedBox(width: 56, height: 56, child: Center(child: Text('🍌', style: TextStyle(fontSize: 34)))),
               ),
             ),
           if (_editing)
