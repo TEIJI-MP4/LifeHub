@@ -36,10 +36,10 @@ class AppCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: isDark
                 ? Colors.black.withValues(
-                    alpha: 0.18,
+                    alpha: 0.34,
                   )
                 : Colors.white.withValues(
-                    alpha: 0.18,
+                    alpha: 0.42,
                   ),
 
             borderRadius:
@@ -48,10 +48,10 @@ class AppCard extends StatelessWidget {
             border: Border.all(
               color: isDark
                   ? Colors.white.withValues(
-                      alpha: 0.18,
+                      alpha: 0.28,
                     )
                   : Colors.white.withValues(
-                      alpha: 0.32,
+                      alpha: 0.55,
                     ),
 
               width: 1,

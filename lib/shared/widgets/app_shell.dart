@@ -428,14 +428,37 @@ class _AppShellState
             BackgroundType.photo &&
         _backgroundImage != null) {
 
+      final isDark =
+          Theme.of(context).brightness ==
+              Brightness.dark;
+
+      // 写真は見せたまま、文字が浮かないよう薄い膜をかける
       return Positioned.fill(
-
-        child: Image.memory(
-
-          _backgroundImage!,
-
-          fit:
-              BoxFit.cover,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.memory(
+              _backgroundImage!,
+              fit: BoxFit.cover,
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: isDark
+                      ? [
+                          Colors.black.withValues(alpha: 0.38),
+                          Colors.black.withValues(alpha: 0.52),
+                        ]
+                      : [
+                          Colors.white.withValues(alpha: 0.42),
+                          Colors.white.withValues(alpha: 0.58),
+                        ],
+                ),
+              ),
+            ),
+          ],
         ),
       );
     }
