@@ -7,6 +7,7 @@ class WeatherData {
   final int lowTemperature;
 
   final List<HourlyWeatherData> hourlyForecast;
+  final List<DailyWeatherData> dailyForecast;
 
   const WeatherData({
     required this.locationName,
@@ -16,6 +17,7 @@ class WeatherData {
     required this.highTemperature,
     required this.lowTemperature,
     required this.hourlyForecast,
+    this.dailyForecast = const [],
   });
 }
 
@@ -44,4 +46,13 @@ class FavoriteLocation {
     this.latitude,
     this.longitude,
   });
+}
+
+class DailyWeatherData {
+  final DateTime date;
+  final String weatherIcon;
+  final int highTemperature;
+  final int lowTemperature;
+  final int precipitationProbability;
+  const DailyWeatherData({required this.date, required this.weatherIcon, required this.highTemperature, required this.lowTemperature, required this.precipitationProbability});
 }

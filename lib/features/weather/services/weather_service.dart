@@ -97,13 +97,13 @@ class WeatherService {
 
         // 今日の最高・最低気温
         'daily':
-            'temperature_2m_max,temperature_2m_min',
+            'temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max',
 
         // 現地時間に変換
         'timezone': 'auto',
 
         // 今日＋翌日のデータを取得
-        'forecast_days': '2',
+        'forecast_days': '14',
       },
     );
 
@@ -219,6 +219,16 @@ class WeatherService {
           lowTemperature,
       hourlyForecast:
           hourlyForecast,
+      dailyForecast: [
+        for (int i = 0; i < (daily['time'] as List).length; i++)
+          DailyWeatherData(
+            date: DateTime.parse(daily['time'][i] as String),
+            weatherIcon: _weatherCodeToIcon(daily['weather_code'][i] as int),
+            highTemperature: (daily['temperature_2m_max'][i] as num).round(),
+            lowTemperature: (daily['temperature_2m_min'][i] as num).round(),
+            precipitationProbability: ((daily['precipitation_probability_max'][i] as num?) ?? 0).round(),
+          ),
+      ],
     );
   }
 

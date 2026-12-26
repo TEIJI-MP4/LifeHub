@@ -282,6 +282,30 @@ class _WeatherPageState
                     ),
 
 
+                    const SizedBox(height: 16),
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('2週間天気', style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 8),
+                          for (final day in _weather!.dailyForecast)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Row(
+                                children: [
+                                  SizedBox(width: 86, child: Text('${day.date.month}/${day.date.day} (${['月','火','水','木','金','土','日'][day.date.weekday - 1]})')),
+                                  Text(day.weatherIcon),
+                                  const Spacer(),
+                                  Text('${day.precipitationProbability}%'),
+                                  const SizedBox(width: 16),
+                                  Text('${day.lowTemperature}° / ${day.highTemperature}°'),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(
                       height: 80,
                     ),
