@@ -127,6 +127,8 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    // ログイン画面はAppShellの背景の外にあるため、ここで背景を持つ
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -134,7 +136,17 @@ class _LoginPageState extends State<LoginPage> {
         elevation: 0,
         title: Text(_register ? '新規登録' : 'ログイン'),
       ),
-      body: ListView(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? const [Color(0xFF0B1220), Color(0xFF123524)]
+                : const [Color(0xFFEAF7EE), Color(0xFFF7FAF7)],
+          ),
+        ),
+        child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           AppCard(
@@ -206,6 +218,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
