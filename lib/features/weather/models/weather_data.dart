@@ -54,5 +54,8 @@ class DailyWeatherData {
   final int highTemperature;
   final int lowTemperature;
   final int precipitationProbability;
-  const DailyWeatherData({required this.date, required this.weatherIcon, required this.highTemperature, required this.lowTemperature, required this.precipitationProbability});
+  final String morningIcon;
+  final String noonIcon;
+  final String nightIcon;
+  const DailyWeatherData({required this.date, required this.weatherIcon, required this.highTemperature, required this.lowTemperature, required this.precipitationProbability, this.morningIcon = '', this.noonIcon = '', this.nightIcon = ''});
 }

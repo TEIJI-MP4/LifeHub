@@ -324,7 +324,7 @@ class _WeatherPageState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('2週間天気', style: Theme.of(context).textTheme.titleMedium),
+                          Text('2週間天気（朝・昼・夜）', style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 8),
                           for (final day in _weather!.dailyForecast)
                             Padding(
@@ -332,7 +332,7 @@ class _WeatherPageState
                               child: Row(
                                 children: [
                                   SizedBox(width: 86, child: Text('${day.date.month}/${day.date.day} (${['月','火','水','木','金','土','日'][day.date.weekday - 1]})')),
-                                  Text(day.weatherIcon),
+                                  Text('${day.morningIcon} ${day.noonIcon} ${day.nightIcon}', style: const TextStyle(fontSize: 18)),
                                   const Spacer(),
                                   Text('${day.precipitationProbability}%'),
                                   const SizedBox(width: 16),

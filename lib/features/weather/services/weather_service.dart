@@ -253,9 +253,18 @@ class WeatherService {
             highTemperature: (daily['temperature_2m_max'][i] as num).round(),
             lowTemperature: (daily['temperature_2m_min'][i] as num).round(),
             precipitationProbability: ((daily['precipitation_probability_max'][i] as num?) ?? 0).round(),
+            morningIcon: _iconAtHour(times, weatherCodes, i, 8),
+            noonIcon: _iconAtHour(times, weatherCodes, i, 13),
+            nightIcon: _iconAtHour(times, weatherCodes, i, 20),
           ),
       ],
     );
+  }
+
+  String _iconAtHour(List<dynamic> times, List<dynamic> codes, int dayIndex, int hour) {
+    final idx = dayIndex * 24 + hour;
+    if (idx < 0 || idx >= codes.length) return '';
+    return _weatherCodeToIcon(codes[idx] as int);
   }
 
   /// WMO Weather interpretation codes
