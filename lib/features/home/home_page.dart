@@ -247,7 +247,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     switch (id) {
       case 'top':
         if (!showDate && !showWeather) return const SizedBox.shrink();
-        return IntrinsicHeight(
+        return SizedBox(
+          height: 148,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

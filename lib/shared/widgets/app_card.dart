@@ -30,6 +30,7 @@ class AppCard extends StatelessWidget {
         ),
 
         child: Container(
+          width: double.infinity,
           padding: padding ??
               const EdgeInsets.all(16),
 
