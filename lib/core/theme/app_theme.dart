@@ -5,19 +5,12 @@ class AppTheme {
   static const lifeHubGreen =
       Color(0xFF34C759);
 
-  // テーマは一度だけ作って使い回す
-  static final ThemeData lightTheme =
-      _buildTheme(
-    Brightness.light,
-  );
-
-  static final ThemeData darkTheme =
-      _buildTheme(
-    Brightness.dark,
-  );
+  static ThemeData lightTheme(Color accent) => _buildTheme(Brightness.light, accent);
+  static ThemeData darkTheme(Color accent) => _buildTheme(Brightness.dark, accent);
 
   static ThemeData _buildTheme(
     Brightness brightness,
+    Color accent,
   ) {
     final isDark =
         brightness == Brightness.dark;
@@ -37,10 +30,10 @@ class AppTheme {
 
       colorScheme:
           ColorScheme.fromSeed(
-        seedColor: lifeHubGreen,
+        seedColor: accent,
         brightness: brightness,
       ).copyWith(
-        primary: lifeHubGreen,
+        primary: accent,
       ),
 
       // 背景はAppShell側で管理する
@@ -155,7 +148,7 @@ class AppTheme {
             if (states.contains(
               WidgetState.selected,
             )) {
-              return lifeHubGreen;
+              return accent;
             }
 
             return Colors.transparent;
@@ -195,7 +188,7 @@ class AppTheme {
             if (states.contains(
               WidgetState.selected,
             )) {
-              return lifeHubGreen;
+              return accent;
             }
 
             return isDark
@@ -232,7 +225,7 @@ class AppTheme {
             if (states.contains(
               WidgetState.selected,
             )) {
-              return lifeHubGreen;
+              return accent;
             }
 
             return Colors.grey;

@@ -23,6 +23,8 @@ class LifeHubApp extends StatefulWidget {
 
   static final ValueNotifier<ThemeMode> themeMode =
       ValueNotifier(ThemeMode.light);
+  static final ValueNotifier<Color> accentColor =
+      ValueNotifier(AppTheme.lifeHubGreen);
 
   @override
   State<LifeHubApp> createState() =>
@@ -76,6 +78,8 @@ class _LifeHubAppState
 
     LifeHubApp.themeMode.value =
         mode;
+    final accent = prefs.getInt('accent_color');
+    if (accent != null) LifeHubApp.accentColor.value = Color(accent);
   }
 
   @override
@@ -92,17 +96,17 @@ class _LifeHubAppState
         mode,
         child,
       ) {
-        return MaterialApp(
+        return ValueListenableBuilder<Color>(
+          valueListenable: LifeHubApp.accentColor,
+          builder: (context, accent, _) => MaterialApp(
           title: 'LifeHub',
 
           debugShowCheckedModeBanner:
               false,
 
-          theme:
-              AppTheme.lightTheme,
+          theme: AppTheme.lightTheme(accent),
 
-          darkTheme:
-              AppTheme.darkTheme,
+          darkTheme: AppTheme.darkTheme(accent),
 
           themeMode:
               mode,
@@ -136,6 +140,7 @@ class _LifeHubAppState
 
           home:
               const AppShell(),
+        ),
         );
       },
     );

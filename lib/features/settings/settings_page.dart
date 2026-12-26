@@ -194,6 +194,49 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
 
+
+          const SizedBox(height: 24),
+          Text('差し色', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          AppCard(
+            child: ValueListenableBuilder<Color>(
+              valueListenable: LifeHubApp.accentColor,
+              builder: (context, selected, _) => Wrap(
+                spacing: 14,
+                runSpacing: 14,
+                children: [
+                  for (final c in const [
+                    Color(0xFF34C759), Color(0xFF007AFF), Color(0xFF5856D6),
+                    Color(0xFFAF52DE), Color(0xFFFF2D55), Color(0xFFFF3B30),
+                    Color(0xFFFF9500), Color(0xFFFFCC00), Color(0xFF00C7BE),
+                    Color(0xFF32ADE6), Color(0xFFA2845E), Color(0xFF8E8E93),
+                  ])
+                    GestureDetector(
+                      onTap: () async {
+                        LifeHubApp.accentColor.value = c;
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setInt('accent_color', c.toARGB32());
+                      },
+                      child: Container(
+                        width: 44, height: 44,
+                        decoration: BoxDecoration(
+                          color: c, shape: BoxShape.circle,
+                          border: Border.all(
+                            color: selected == c ? Colors.white : Colors.transparent,
+                            width: 3,
+                          ),
+                          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
+                        ),
+                        child: selected == c
+                            ? const Icon(Icons.check, color: Colors.white)
+                            : null,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+
           const SizedBox(height: 24),
 
           Text(
