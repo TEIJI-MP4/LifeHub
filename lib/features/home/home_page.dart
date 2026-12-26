@@ -195,24 +195,24 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             Positioned(
               bottom: -8,
               right: -8,
-              child: GestureDetector(
+              child: Listener(
                 behavior: HitTestBehavior.opaque,
-                onPanStart: (d) {
+                onPointerDown: (d) {
                   const defaults = {'top':148.0,'date':148.0,'weather':148.0,'clock':110.0,'battery':110.0,'quote':84.0,'schedule':180.0,'todo':140.0,'progress':120.0};
                   _resizeStartHeight = _heights[id] ?? defaults[id] ?? 120;
-                  _resizeStartPos = d.globalPosition;
+                  _resizeStartPos = d.position;
                   setState(() => _resizing = true);
                 },
-                onPanUpdate: (d) {
-                  final total = d.globalPosition - _resizeStartPos;
+                onPointerMove: (d) {
+                  final total = d.position - _resizeStartPos;
                   setState(() {
                     _heights[id] = (_resizeStartHeight + total.dy).clamp(84, 280);
                     if (total.dx < -48) _half.add(id);
                     if (total.dx > 48) _half.remove(id);
                   });
                 },
-                onPanEnd: (_) { setState(() => _resizing = false); _saveLayout(); },
-                onPanCancel: () => setState(() => _resizing = false),
+                onPointerUp: (_) { setState(() => _resizing = false); _saveLayout(); },
+                onPointerCancel: (_) => setState(() => _resizing = false),
                 child: const SizedBox(width: 56, height: 56, child: Center(child: Text('🍌', style: TextStyle(fontSize: 34)))),
               ),
             ),
@@ -352,6 +352,13 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   buildDefaultDragHandles: false,
+                  proxyDecorator: (child, index, animation) => Material(
+                    color: Colors.transparent,
+                    elevation: 8,
+                    borderRadius: BorderRadius.circular(20),
+                    clipBehavior: Clip.antiAlias,
+                    child: child,
+                  ),
                   onReorder: (oldIndex, newIndex) {
                     setState(() {
                       if (newIndex > oldIndex) newIndex--;
