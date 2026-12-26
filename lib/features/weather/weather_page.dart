@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../shared/widgets/app_card.dart';
 
@@ -40,20 +42,8 @@ class _WeatherPageState
       WeatherService();
 
 
-  final List<FavoriteLocation>
-      _favoriteLocations = [
-
-    const FavoriteLocation(
-      name: '現在地',
-    ),
-
-    const FavoriteLocation(
-      name: '大学',
-    ),
-
-    const FavoriteLocation(
-      name: '自宅',
-    ),
+  List<FavoriteLocation> _favoriteLocations = [
+    const FavoriteLocation(name: '現在地'),
   ];
 
 
@@ -75,7 +65,35 @@ class _WeatherPageState
   void initState() {
     super.initState();
 
+    _loadLocations();
+  }
+
+  Future<void> _loadLocations() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getStringList('weather_locations') ?? [];
+    if (mounted && saved.isNotEmpty) {
+      setState(() {
+        _favoriteLocations = [const FavoriteLocation(name: '現在地'), for (final item in saved) FavoriteLocation(name: jsonDecode(item)['name'], latitude: (jsonDecode(item)['latitude'] as num).toDouble(), longitude: (jsonDecode(item)['longitude'] as num).toDouble())];
+      });
+    }
     _loadWeather();
+  }
+
+  Future<void> _addLocation() async {
+    final controller = TextEditingController();
+    List<FavoriteLocation> results = [];
+    await showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) => SafeArea(child: Padding(padding: const EdgeInsets.all(16), child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Text('場所を追加', style: Theme.of(context).textTheme.titleLarge),
+      const SizedBox(height: 12),
+      Row(children: [Expanded(child: TextField(controller: controller, decoration: const InputDecoration(hintText: '市区町村名で検索'))), IconButton(icon: const Icon(Icons.search), onPressed: () async { final found = await _weatherService.searchPlaces(controller.text.trim()); setSheet(() => results = found); })]),
+      for (final place in results) ListTile(title: Text(place.name), leading: const Icon(Icons.place_outlined), onTap: () async {
+        setState(() { _favoriteLocations = [..._favoriteLocations, place]; _selectedLocationIndex = _favoriteLocations.length - 1; });
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setStringList('weather_locations', [for (final loc in _favoriteLocations.skip(1)) jsonEncode({'name': loc.name, 'latitude': loc.latitude, 'longitude': loc.longitude})]);
+        if (sheetContext.mounted) Navigator.pop(sheetContext);
+        _loadWeather();
+      }),
+    ])))));
   }
 
 
@@ -89,9 +107,7 @@ class _WeatherPageState
         _favoriteLocations[_selectedLocationIndex];
 
     try {
-      final weather = await _weatherService.fetchWeather(
-        location.name,
-      );
+      final weather = await _weatherService.fetchWeather(location.name, latitude: location.latitude, longitude: location.longitude);
 
       if (!mounted) {
         return;
@@ -180,9 +196,8 @@ class _WeatherPageState
         ),
 
 
-        title: const Text(
-          '天気',
-        ),
+        title: const Text('天気'),
+        actions: [IconButton(onPressed: _addLocation, icon: const Icon(Icons.add))],
       ),
 
 

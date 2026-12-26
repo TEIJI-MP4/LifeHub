@@ -6,9 +6,32 @@ import 'package:http/http.dart' as http;
 import '../models/weather_data.dart';
 
 class WeatherService {
+  Future<List<FavoriteLocation>> searchPlaces(String query) async {
+    final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
+      'name': query, 'count': '10', 'language': 'ja', 'format': 'json',
+    });
+    final res = await http.get(uri).timeout(const Duration(seconds: 8));
+    if (res.statusCode != 200) throw Exception('場所の検索に失敗しました');
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    final results = (data['results'] as List?) ?? [];
+    return [
+      for (final r in results)
+        FavoriteLocation(
+          name: [r['name'], r['admin1']].where((e) => e != null && '$e'.isNotEmpty).join('・'),
+          latitude: (r['latitude'] as num).toDouble(),
+          longitude: (r['longitude'] as num).toDouble(),
+        ),
+    ];
+  }
+
   Future<WeatherData> fetchWeather(
-    String locationName,
-  ) async {
+    String locationName, {
+    double? latitude,
+    double? longitude,
+  }) async {
+    if (latitude != null && longitude != null) {
+      return _fetchWeatherFromApi(locationName: locationName, latitude: latitude, longitude: longitude);
+    }
     // 現在地の場合はGPSから位置を取得
     if (locationName == '現在地') {
       final position = await _getCurrentPosition();
