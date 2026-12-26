@@ -13,6 +13,8 @@ import 'widgets/weather_card.dart';
 import 'widgets/quote_card.dart';
 import 'widgets/schedule_card.dart';
 import 'widgets/progress_card.dart';
+import 'widgets/clock_card.dart';
+import 'widgets/battery_card.dart';
 import '../todo/services/todo_storage.dart';
 
 class HomePage extends StatefulWidget {
@@ -39,8 +41,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   WeatherData? _weather;
   late final AnimationController _wiggle = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))..repeat(reverse: true);
   bool _editing = false;
-  Set<String> _hidden = {'progress'};
-  List<String> _order = ['top', 'quote', 'schedule', 'todo', 'progress'];
+  Set<String> _hidden = {'progress', 'clock', 'battery'};
+  List<String> _order = ['top', 'clock', 'battery', 'quote', 'schedule', 'todo', 'progress'];
   int _completed = 0;
   int _total = 0;
   static const _labels = {
@@ -50,6 +52,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     'schedule': '予定',
     'todo': 'ToDo',
     'progress': '今日の目標',
+    'clock': '時計',
+    'battery': 'バッテリー',
   };
 
   @override
@@ -150,7 +154,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     if (!mounted) return;
     setState(() {
       if (saved != null) _hidden = saved.toSet();
-      if (savedOrder != null && savedOrder.isNotEmpty) _order = savedOrder;
+      if (savedOrder != null && savedOrder.isNotEmpty) { _order = savedOrder; for (final id in ['top','clock','battery','quote','schedule','todo','progress']) { if (!_order.contains(id)) _order.add(id); } }
       _total = todos.length;
       _completed = todos.where((t) => t.isCompleted).length;
     });
@@ -258,6 +262,10 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             ],
           ),
         );
+      case 'clock':
+        return _hidden.contains('clock') ? const SizedBox.shrink() : _editable('clock', const ClockCard());
+      case 'battery':
+        return _hidden.contains('battery') ? const SizedBox.shrink() : _editable('battery', const BatteryCard());
       case 'quote':
         return _hidden.contains('quote') ? const SizedBox.shrink() : _editable('quote', const QuoteCard());
       case 'schedule':
