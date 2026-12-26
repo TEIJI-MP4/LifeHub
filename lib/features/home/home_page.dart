@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,11 +32,12 @@ class HomePage extends StatefulWidget {
       _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin {
   final WeatherService _weatherService =
       WeatherService();
 
   WeatherData? _weather;
+  late final AnimationController _wiggle = AnimationController(vsync: this, duration: const Duration(milliseconds: 140))..repeat(reverse: true);
   bool _editing = false;
   Set<String> _hidden = {'progress'};
   int _completed = 0;
@@ -156,8 +158,14 @@ class _HomePageState extends State<HomePage> {
     await prefs.setStringList('home_hidden_widgets', _hidden.toList());
   }
 
+  @override
+  void dispose() {
+    _wiggle.dispose();
+    super.dispose();
+  }
+
   Widget _editable(String id, Widget child) {
-    return GestureDetector(
+    final content = GestureDetector(
       onLongPress: () => setState(() => _editing = true),
       child: Stack(
         clipBehavior: Clip.none,
@@ -185,6 +193,15 @@ class _HomePageState extends State<HomePage> {
             ),
         ],
       ),
+    );
+    if (!_editing) return content;
+    return AnimatedBuilder(
+      animation: _wiggle,
+      builder: (context, child) => Transform.rotate(
+        angle: math.sin(_wiggle.value * math.pi * 2) * 0.012,
+        child: child,
+      ),
+      child: content,
     );
   }
 
@@ -259,7 +276,7 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       if (showDate)
                         Expanded(child: _editable('date', DateCard(onTap: _editing ? () {} : widget.onDateTap))),
-                      if (showDate && showWeather) const SizedBox(width: 16),
+                      if (showDate && showWeather) const SizedBox(width: 12),
                       if (showWeather)
                         Expanded(child: _editable('weather', WeatherCard(onTap: _editing ? () {} : widget.onWeatherTap, weather: _weather))),
                     ],
