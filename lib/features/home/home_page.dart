@@ -45,6 +45,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   List<String> _order = ['top', 'clock', 'battery', 'quote', 'schedule', 'todo', 'progress'];
   Map<String, double> _heights = {};
   Set<String> _half = {};
+  double _resizeStartHeight = 0;
+  Offset _resizeStartPos = Offset.zero;
+  bool _resizing = false;
   int _completed = 0;
   int _total = 0;
   static const _labels = {
@@ -182,8 +185,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
 
   Widget _editable(String id, Widget child) {
     final content = GestureDetector(
-      onLongPress: () => setState(() => _editing = true),
+      onLongPress: _editing ? null : () => setState(() => _editing = true),
       child: Stack(
+        fit: _heights.containsKey(id) ? StackFit.expand : StackFit.loose,
         clipBehavior: Clip.none,
         children: [
           child,
@@ -193,16 +197,22 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
               right: -8,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                onPanStart: (d) {
+                  const defaults = {'top':148.0,'date':148.0,'weather':148.0,'clock':110.0,'battery':110.0,'quote':84.0,'schedule':180.0,'todo':140.0,'progress':120.0};
+                  _resizeStartHeight = _heights[id] ?? defaults[id] ?? 120;
+                  _resizeStartPos = d.globalPosition;
+                  setState(() => _resizing = true);
+                },
                 onPanUpdate: (d) {
+                  final total = d.globalPosition - _resizeStartPos;
                   setState(() {
-                    const defaults = {'top':148.0,'date':148.0,'weather':148.0,'clock':110.0,'battery':110.0,'quote':84.0,'schedule':180.0,'todo':140.0,'progress':120.0};
-                    final current = _heights[id] ?? defaults[id] ?? 120;
-                    _heights[id] = (current + d.delta.dy).clamp(84, 280);
-                    if (d.delta.dx < -6) _half.add(id);
-                    if (d.delta.dx > 6) _half.remove(id);
+                    _heights[id] = (_resizeStartHeight + total.dy).clamp(84, 280);
+                    if (total.dx < -48) _half.add(id);
+                    if (total.dx > 48) _half.remove(id);
                   });
                 },
-                onPanEnd: (_) => _saveLayout(),
+                onPanEnd: (_) { setState(() => _resizing = false); _saveLayout(); },
+                onPanCancel: () => setState(() => _resizing = false),
                 child: const SizedBox(width: 56, height: 56, child: Center(child: Text('🍌', style: TextStyle(fontSize: 34)))),
               ),
             ),
@@ -232,7 +242,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     Widget sized = content;
     if (_heights.containsKey(id)) sized = SizedBox(height: _heights[id], child: content);
     if (_half.contains(id)) sized = Align(alignment: Alignment.centerLeft, child: FractionallySizedBox(widthFactor: 0.5, child: sized));
-    if (!_editing) return sized;
+    if (!_editing || _resizing) return sized;
     return AnimatedBuilder(
       animation: _wiggle,
       builder: (context, child) => Transform.rotate(
@@ -282,7 +292,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       case 'top':
         if (!showDate && !showWeather) return const SizedBox.shrink();
         return SizedBox(
-          height: 148,
+          height: [148.0, _heights['date'] ?? 148.0, _heights['weather'] ?? 148.0].reduce((a, b) => a > b ? a : b) == 148.0 && (_heights.containsKey('date') || _heights.containsKey('weather')) ? [(_heights['date'] ?? 148.0), (_heights['weather'] ?? 148.0)].reduce((a, b) => a > b ? a : b) : [148.0, _heights['date'] ?? 148.0, _heights['weather'] ?? 148.0].reduce((a, b) => a > b ? a : b),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
