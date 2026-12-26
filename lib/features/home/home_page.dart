@@ -192,16 +192,18 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
               bottom: -8,
               right: -8,
               child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onPanUpdate: (d) {
                   setState(() {
-                    final current = _heights[id] ?? 120;
+                    const defaults = {'top':148.0,'date':148.0,'weather':148.0,'clock':110.0,'battery':110.0,'quote':84.0,'schedule':180.0,'todo':140.0,'progress':120.0};
+                    final current = _heights[id] ?? defaults[id] ?? 120;
                     _heights[id] = (current + d.delta.dy).clamp(84, 280);
                     if (d.delta.dx < -6) _half.add(id);
                     if (d.delta.dx > 6) _half.remove(id);
                   });
                 },
                 onPanEnd: (_) => _saveLayout(),
-                child: SizedBox(width: 44, height: 44, child: CustomPaint(painter: _BananaHandlePainter())),
+                child: SizedBox(width: 56, height: 56, child: CustomPaint(painter: _BananaHandlePainter())),
               ),
             ),
           if (_editing)

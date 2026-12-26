@@ -201,7 +201,7 @@ class SettingsPage extends StatelessWidget {
           AppCard(
             child: ValueListenableBuilder<Color>(
               valueListenable: LifeHubApp.accentColor,
-              builder: (context, selected, _) => Wrap(
+              builder: (context, selected, _) => Column(children: [Wrap(
                 spacing: 14,
                 runSpacing: 14,
                 children: [
@@ -234,6 +234,22 @@ class SettingsPage extends StatelessWidget {
                     ),
                 ],
               ),
+              const SizedBox(height: 8),
+              Row(children: [
+                const Text('色相'),
+                Expanded(child: Slider(
+                  value: HSVColor.fromColor(selected).hue,
+                  min: 0, max: 360,
+                  activeColor: selected,
+                  onChanged: (hue) async {
+                    final c = HSVColor.fromAHSV(1, hue, 0.8, 0.95).toColor();
+                    LifeHubApp.accentColor.value = c;
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setInt('accent_color', c.toARGB32());
+                  },
+                )),
+              ]),
+            ]),
             ),
           ),
 
