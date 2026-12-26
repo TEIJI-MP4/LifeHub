@@ -7,21 +7,24 @@ import '../models/weather_data.dart';
 
 class WeatherService {
   Future<List<FavoriteLocation>> searchPlaces(String query) async {
-    final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
-      'name': query, 'count': '10', 'language': 'ja', 'format': 'json',
-    });
-    final res = await http.get(uri).timeout(const Duration(seconds: 8));
-    if (res.statusCode != 200) throw Exception('場所の検索に失敗しました');
-    final data = jsonDecode(res.body) as Map<String, dynamic>;
-    final results = (data['results'] as List?) ?? [];
-    return [
-      for (final r in results)
-        FavoriteLocation(
-          name: [r['name'], r['admin1']].where((e) => e != null && '$e'.isNotEmpty).join('・'),
-          latitude: (r['latitude'] as num).toDouble(),
-          longitude: (r['longitude'] as num).toDouble(),
-        ),
-    ];
+    final variants = <String>{query, if (!query.endsWith('市')) '$query市', query.replaceAll(RegExp(r'[市区町村]$'), '')};
+    final seen = <String>{};
+    final places = <FavoriteLocation>[];
+    for (final variant in variants) {
+      final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
+        'name': variant, 'count': '10', 'language': 'ja', 'format': 'json',
+      });
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) continue;
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      for (final r in (data['results'] as List?) ?? []) {
+        final name = [r['name'], r['admin1']].where((e) => e != null && '$e'.isNotEmpty).join('・');
+        if (seen.add(name)) {
+          places.add(FavoriteLocation(name: name, latitude: (r['latitude'] as num).toDouble(), longitude: (r['longitude'] as num).toDouble()));
+        }
+      }
+    }
+    return places;
   }
 
   Future<WeatherData> fetchWeather(

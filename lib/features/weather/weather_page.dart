@@ -97,6 +97,17 @@ class _WeatherPageState
   }
 
 
+  Future<void> _deleteSelectedLocation() async {
+    if (_selectedLocationIndex == 0) return;
+    setState(() {
+      _favoriteLocations.removeAt(_selectedLocationIndex);
+      _selectedLocationIndex = 0;
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('weather_locations', [for (final loc in _favoriteLocations.skip(1)) jsonEncode({'name': loc.name, 'latitude': loc.latitude, 'longitude': loc.longitude})]);
+    _loadWeather();
+  }
+
   Future<void> _loadWeather() async {
     setState(() {
       _isLoading = true;
@@ -263,6 +274,16 @@ class _WeatherPageState
                       ),
                     ),
 
+
+                    if (_selectedLocationIndex > 0)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: _deleteSelectedLocation,
+                          icon: const Icon(Icons.delete_outline),
+                          label: const Text('この地点を削除'),
+                        ),
+                      ),
 
                     const SizedBox(
                       height: 16,
