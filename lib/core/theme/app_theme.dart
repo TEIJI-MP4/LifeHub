@@ -19,6 +19,10 @@ class AppTheme {
         ? const Color(0xFFF3F4F6)
         : const Color(0xFF111827);
 
+    final halo = [
+      Shadow(color: isDark ? Colors.black.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.95), blurRadius: 14),
+      Shadow(color: isDark ? Colors.black.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.95), blurRadius: 4),
+    ];
     final secondaryTextColor = isDark
         ? const Color(0xFFD1D5DB)
         : const Color(0xFF1F2937);
@@ -52,6 +56,7 @@ class AppTheme {
           fontSize: 28,
           fontWeight: FontWeight.w700,
           color: textColor,
+          shadows: halo,
         ),
 
         titleLarge:
@@ -59,6 +64,7 @@ class AppTheme {
           fontSize: 22,
           fontWeight: FontWeight.w700,
           color: textColor,
+          shadows: halo,
         ),
 
         titleMedium:
@@ -66,6 +72,7 @@ class AppTheme {
           fontSize: 16,
           fontWeight: FontWeight.w700,
           color: secondaryTextColor,
+          shadows: halo,
         ),
 
         bodyLarge:
@@ -104,6 +111,7 @@ class AppTheme {
           fontSize: 28,
           fontWeight: FontWeight.w700,
           color: textColor,
+          shadows: halo,
         ),
 
         iconTheme:
