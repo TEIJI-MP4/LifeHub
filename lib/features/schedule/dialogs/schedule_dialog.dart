@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/schedule_data.dart';
 
@@ -15,14 +17,14 @@ Future<ScheduleData?> showScheduleDialog({
   );
 
   TimeOfDay? start = schedule == null
-      ? null
+      ? TimeOfDay(hour: (DateTime.now().hour + 1) % 24, minute: 0)
       : TimeOfDay(
           hour: schedule.startHour,
           minute: schedule.startMinute,
         );
 
   TimeOfDay? end = schedule == null
-      ? null
+      ? TimeOfDay(hour: (DateTime.now().hour + 2) % 24, minute: 0)
       : TimeOfDay(
           hour: schedule.endHour,
           minute: schedule.endMinute,
@@ -30,6 +32,9 @@ Future<ScheduleData?> showScheduleDialog({
 
   ScheduleType type =
       schedule?.type ?? ScheduleType.normal;
+  String repeat = schedule?.repeat ?? 'しない';
+  String calendar = schedule?.calendar ?? '自宅';
+  String? editing; // 'start' or 'end'
 
   final result =
       await showModalBottomSheet<ScheduleData>(
@@ -51,29 +56,59 @@ Future<ScheduleData?> showScheduleDialog({
               ? const Color(0xFF2C2C2E)
               : Colors.white;
 
-          Future<void> pickTime(
-            bool isStart,
-          ) async {
-            final selected =
-                await showTimePicker(
+          Future<String?> pickOption(String title, List<String> options, String current) {
+            return showModalBottomSheet<String>(
               context: context,
-              initialTime:
-                  isStart
-                      ? start ??
-                          TimeOfDay.now()
-                      : end ??
-                          TimeOfDay.now(),
+              showDragHandle: true,
+              builder: (c) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Padding(padding: const EdgeInsets.all(16), child: Align(alignment: Alignment.centerLeft, child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)))),
+                for (final o in options)
+                  ListTile(
+                    leading: Icon(o == current ? Icons.check : null),
+                    title: Text(o),
+                    onTap: () => Navigator.pop(c, o),
+                  ),
+                const SizedBox(height: 12),
+              ])),
             );
+          }
 
-            if (selected == null) return;
+          Widget timeRow(String label, TimeOfDay value, String key) {
+            final active = editing == key;
+            return InkWell(
+              onTap: () => setState(() => editing = active ? null : key),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(children: [
+                  Expanded(child: Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: dark ? const Color(0xFF3A3A3C) : const Color(0xFFE5E5EA),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(value.format(context), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: active ? Colors.red : null)),
+                  ),
+                ]),
+              ),
+            );
+          }
 
-            setState(() {
-              if (isStart) {
-                start = selected;
-              } else {
-                end = selected;
-              }
-            });
+          Widget timeWheel(bool isStart) {
+            final value = isStart ? start! : end!;
+            return SizedBox(
+              height: 200,
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.time,
+                use24hFormat: true,
+                minuteInterval: 5,
+                initialDateTime: DateTime(2026, 1, 1, value.hour, value.minute - value.minute % 5),
+                onDateTimeChanged: (d) => setState(() {
+                  final t = TimeOfDay(hour: d.hour, minute: d.minute);
+                  if (isStart) { start = t; } else { end = t; }
+                }),
+              ),
+            );
           }
 
           void save() {
@@ -226,7 +261,7 @@ Future<ScheduleData?> showScheduleDialog({
                                             const EdgeInsets
                                                 .symmetric(
                                           vertical:
-                                              12,
+                                              7,
                                         ),
                                         decoration:
                                             BoxDecoration(
@@ -306,27 +341,11 @@ Future<ScheduleData?> showScheduleDialog({
                             card,
                             Column(
                               children: [
-                                _row(
-                                  '開始',
-                                  start?.format(
-                                        context,
-                                      ) ??
-                                      '選択',
-                                  () => pickTime(
-                                    true,
-                                  ),
-                                ),
+                                timeRow('開始', start!, 'start'),
+                                if (editing == 'start') timeWheel(true),
                                 const Divider(),
-                                _row(
-                                  '終了',
-                                  end?.format(
-                                        context,
-                                      ) ??
-                                      '選択',
-                                  () => pickTime(
-                                    false,
-                                  ),
-                                ),
+                                timeRow('終了', end!, 'end'),
+                                if (editing == 'end') timeWheel(false),
                                 if (type ==
                                     ScheduleType
                                         .partTime) ...[
@@ -384,11 +403,10 @@ Future<ScheduleData?> showScheduleDialog({
 
                           _card(
                             card,
-                            _row(
-                              '繰り返し',
-                              'しない',
-                              () {},
-                            ),
+                            _row('繰り返し', repeat, () async {
+                              final v = await pickOption('繰り返し', ['しない', '毎日', '毎週', '毎月', '毎年'], repeat);
+                              if (v != null) setState(() => repeat = v);
+                            }),
                           ),
 
                           const SizedBox(
@@ -397,11 +415,14 @@ Future<ScheduleData?> showScheduleDialog({
 
                           _card(
                             card,
-                            _row(
-                              'カレンダー',
-                              '自宅',
-                              () {},
-                            ),
+                            _row('カレンダー', calendar, () async {
+                              final prefs = await SharedPreferences.getInstance();
+                              final genres = prefs.getStringList('calendar_genres') ?? ['プライベート', 'ファミリー', '学校', '趣味', 'バイト'];
+                              final options = ['自宅', ...genres.where((g) => g != '自宅')];
+                              if (!context.mounted) return;
+                              final v = await pickOption('カレンダー', options, calendar);
+                              if (v != null) setState(() => calendar = v);
+                            }),
                           ),
                         ],
                       ),

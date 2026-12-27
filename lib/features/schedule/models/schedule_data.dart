@@ -15,6 +15,8 @@ class ScheduleData {
 
   // 移動時間（分）
   final int travelTimeMinutes;
+  final String repeat;
+  final String calendar;
 
   const ScheduleData({
     required this.startHour,
@@ -24,6 +26,8 @@ class ScheduleData {
     required this.title,
     required this.type,
     required this.travelTimeMinutes,
+    this.repeat = 'しない',
+    this.calendar = '自宅',
   });
 
   int get startMinutes {
@@ -71,6 +75,8 @@ class ScheduleData {
       'title': title,
       'type': type.name,
       'travelTimeMinutes': travelTimeMinutes,
+      'repeat': repeat,
+      'calendar': calendar,
     };
   }
 
@@ -109,6 +115,8 @@ class ScheduleData {
       travelTimeMinutes:
           json['travelTimeMinutes'] as int? ??
           0,
+      repeat: json['repeat'] as String? ?? 'しない',
+      calendar: json['calendar'] as String? ?? '自宅',
     );
   }
 }
