@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/app_card.dart';
@@ -37,41 +38,16 @@ class _TodoCardState
 
   void _openTodoPage() {
     Navigator.of(context).push(
-      PageRouteBuilder(
-        opaque: true,
-
-        pageBuilder: (
-          context,
-          animation,
-          secondaryAnimation,
-        ) {
+      CupertinoPageRoute(
+        builder: (context) {
           final dark = Theme.of(context).brightness == Brightness.dark;
           return DecoratedBox(
             decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: dark ? const [Color(0xFF111111), Color(0xFF252525)] : const [Color(0xFFE8ECF1), Color(0xFFF7F8FA)])),
             child: const TodoPage(),
           );
         },
-
-        transitionsBuilder: (
-          context,
-          animation,
-          secondaryAnimation,
-          child,
-        ) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
-        },
-
-        transitionDuration:
-            const Duration(
-          milliseconds: 200,
-        ),
       ),
-    ).then((_) {
-      _loadTodos();
-    });
+    ).then((_) => _loadTodos());
   }
 
   @override

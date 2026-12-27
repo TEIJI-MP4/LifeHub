@@ -609,6 +609,22 @@ class _AppShellState
               ),
             ),
           ),
+          // 左端スワイプで戻る
+          if (_showSchedulePage || _currentIndex == 4)
+            Positioned(
+              left: 0, top: 0, bottom: 0, width: 44,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragEnd: (d) {
+                  if ((d.primaryVelocity ?? 0) > 200) {
+                    setState(() {
+                      _showSchedulePage = false;
+                      _currentIndex = 0;
+                    });
+                  }
+                },
+              ),
+            ),
         ],
       ),
 
