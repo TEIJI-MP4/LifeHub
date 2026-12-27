@@ -47,8 +47,8 @@ class DateCard extends StatelessWidget {
           ),
 
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
 
             mainAxisAlignment:
                 MainAxisAlignment.center,

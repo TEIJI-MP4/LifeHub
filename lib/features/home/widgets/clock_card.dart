@@ -12,7 +12,7 @@ class _ClockCardState extends State<ClockCard> {
     return AppCard(child: Row(children: [
       const Icon(Icons.schedule, size: 32),
       const SizedBox(width: 16),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('時計', style: Theme.of(context).textTheme.bodyMedium),
         Text(time, style: Theme.of(context).textTheme.headlineMedium),
       ]),

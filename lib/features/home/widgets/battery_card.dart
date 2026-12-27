@@ -6,7 +6,7 @@ class BatteryCard extends StatelessWidget {
     return AppCard(child: Row(children: [
       const Icon(Icons.battery_std, size: 32),
       const SizedBox(width: 16),
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('バッテリー', style: Theme.of(context).textTheme.bodyMedium),
         Text('iPhoneのブラウザでは取得できません', style: Theme.of(context).textTheme.titleMedium),
       ]),

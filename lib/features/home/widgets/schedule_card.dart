@@ -104,8 +104,8 @@ class _ScheduleCardState
 
     return AppCard(
       child: Column(
-        crossAxisAlignment:
-            CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
 
         children: [
           Row(
