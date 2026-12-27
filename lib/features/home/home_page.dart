@@ -45,8 +45,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   Set<String> _hidden = {'progress', 'clock', 'battery'};
   List<String> _order = ['date', 'weather', 'clock', 'battery', 'quote', 'schedule', 'todo', 'progress'];
   Map<String, double> _widths = {'date': 0.5, 'weather': 0.5};
-  Map<String, double> _heightScales = {};
-  static const _defaultHeights = {'date':148.0,'weather':148.0,'clock':110.0,'battery':110.0,'quote':84.0,'schedule':180.0,'todo':140.0,'progress':120.0};
+  Map<String, double> _heightScales = {'quote': 0.5};
+  static const _defaultHeights = {'date':148.0,'weather':148.0,'clock':148.0,'battery':148.0,'quote':148.0,'schedule':148.0,'todo':148.0,'progress':148.0};
   double _heightOf(String id) => (_defaultHeights[id] ?? 120) * (_heightScales[id] ?? 1);
   double _resizeStartWidth = 1;
   double _resizeStartScale = 1;

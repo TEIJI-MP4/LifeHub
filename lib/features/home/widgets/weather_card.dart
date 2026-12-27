@@ -97,18 +97,17 @@ class WeatherCard extends StatelessWidget {
                 ],
               ),
               if (detailed && weather != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 6),
                 Text('最低 ${weather!.lowTemperature}° / 最高 ${weather!.highTemperature}°', textAlign: TextAlign.center, style: textTheme.bodyMedium),
-                const SizedBox(height: 10),
+                const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     for (final h in weather!.hourlyForecast.take(3))
                       Column(children: [
                         Text('${h.time.hour}時', style: textTheme.bodySmall),
-                        Text(h.weatherIcon, style: const TextStyle(fontSize: 20)),
+                        Text(h.weatherIcon, style: const TextStyle(fontSize: 18)),
                         Text('${h.temperature}°', style: textTheme.bodyMedium),
-                        Text('${h.precipitationProbability}%', style: textTheme.bodySmall),
                       ]),
                   ],
                 ),
