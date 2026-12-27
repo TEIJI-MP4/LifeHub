@@ -118,7 +118,7 @@ class _WeatherPageState
         _favoriteLocations[_selectedLocationIndex];
 
     try {
-      final weather = await _weatherService.fetchWeather(location.name, latitude: location.latitude, longitude: location.longitude);
+      final weather = await _weatherService.fetchWeather(_selectedLocationIndex == 0 ? '現在地' : location.name, latitude: location.latitude, longitude: location.longitude);
 
       if (!mounted) {
         return;
@@ -128,6 +128,12 @@ class _WeatherPageState
         _weather = weather;
         _isLoading = false;
       });
+      if (_selectedLocationIndex == 0) {
+        final city = await _weatherService.currentCityName();
+        if (mounted && city != null) {
+          setState(() => _favoriteLocations[0] = FavoriteLocation(name: '現在地（$city）'));
+        }
+      }
     } catch (error) {
       if (!mounted) {
         return;

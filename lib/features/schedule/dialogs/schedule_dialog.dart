@@ -240,11 +240,6 @@ Future<ScheduleData?> showScheduleDialog({
                                     ScheduleType
                                         .normal,
                                   ],
-                                  [
-                                    'バイト',
-                                    ScheduleType
-                                        .partTime,
-                                  ],
                                 ])
                                   Expanded(
                                     child:
@@ -322,7 +317,7 @@ Future<ScheduleData?> showScheduleDialog({
                                   decoration:
                                       InputDecoration(
                                     hintText:
-                                        '場所またはビデオ通話',
+                                        '場所',
                                     border:
                                         InputBorder
                                             .none,

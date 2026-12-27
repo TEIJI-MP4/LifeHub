@@ -27,6 +27,24 @@ class WeatherService {
     return places;
   }
 
+  Future<String?> currentCityName() async {
+    try {
+      final pos = await _getCurrentPosition();
+      final uri = Uri.https('api.bigdatacloud.net', '/data/reverse-geocode-client', {
+        'latitude': pos.latitude.toString(),
+        'longitude': pos.longitude.toString(),
+        'localityLanguage': 'ja',
+      });
+      final res = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return null;
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      final city = (data['city'] ?? data['locality']) as String?;
+      return (city == null || city.isEmpty) ? null : city;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<WeatherData> fetchWeather(
     String locationName, {
     double? latitude,
