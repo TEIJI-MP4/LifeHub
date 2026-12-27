@@ -43,9 +43,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   late final AnimationController _wiggle = AnimationController(vsync: this, duration: const Duration(milliseconds: 220))..repeat(reverse: true);
   bool _editing = false;
   Set<String> _hidden = {'progress', 'clock', 'battery'};
-  List<String> _order = ['top', 'clock', 'battery', 'quote', 'schedule', 'todo', 'progress'];
+  List<String> _order = ['date', 'weather', 'clock', 'battery', 'quote', 'schedule', 'todo', 'progress'];
   Map<String, double> _heights = {};
-  Set<String> _half = {};
+  Set<String> _half = {'date', 'weather'};
   double _resizeStartHeight = 0;
   Offset _resizeStartPos = Offset.zero;
   bool _resizing = false;
@@ -164,7 +164,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       if (saved != null) _hidden = saved.toSet();
       if (savedSizes != null) { try { _heights = (jsonDecode(savedSizes) as Map).map((k, v) => MapEntry(k.toString(), (v as num).toDouble())); } catch (_) {} }
       if (savedHalf != null) _half = savedHalf.toSet();
-      if (savedOrder != null && savedOrder.isNotEmpty) { _order = savedOrder; for (final id in ['top','clock','battery','quote','schedule','todo','progress']) { if (!_order.contains(id)) _order.add(id); } }
+      if (savedOrder != null && savedOrder.isNotEmpty) { _order = []; for (final id in savedOrder) { if (id == 'top') { _order.addAll(['date', 'weather']); } else { _order.add(id); } } for (final id in ['date','weather','clock','battery','quote','schedule','todo','progress']) { if (!_order.contains(id)) _order.add(id); } }
       _total = todos.length;
       _completed = todos.where((t) => t.isCompleted).length;
     });
@@ -290,17 +290,10 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
 
   Widget _block(String id, bool showDate, bool showWeather) {
     switch (id) {
-      case 'top':
-        if (!showDate && !showWeather) return const SizedBox.shrink();
-        // 日付と天気はそれぞれ独立した高さを持つ（連動しない）
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (showDate) Expanded(child: SizedBox(height: _heights['date'] ?? 148, child: _editable('date', DateCard(onTap: _editing ? () {} : widget.onDateTap)))),
-            if (showDate && showWeather) const SizedBox(width: 8),
-            if (showWeather) Expanded(child: SizedBox(height: _heights['weather'] ?? 148, child: _editable('weather', WeatherCard(onTap: _editing ? () {} : widget.onWeatherTap, weather: _weather)))),
-          ],
-        );
+      case 'date':
+        return _hidden.contains('date') ? const SizedBox.shrink() : SizedBox(height: _heights['date'] ?? 148, child: _editable('date', DateCard(onTap: _editing ? () {} : widget.onDateTap)));
+      case 'weather':
+        return _hidden.contains('weather') ? const SizedBox.shrink() : SizedBox(height: _heights['weather'] ?? 148, child: _editable('weather', WeatherCard(onTap: _editing ? () {} : widget.onWeatherTap, weather: _weather)));
       case 'clock':
         return _hidden.contains('clock') ? const SizedBox.shrink() : _editable('clock', const ClockCard());
       case 'battery':
@@ -316,6 +309,28 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       default:
         return const SizedBox.shrink();
     }
+  }
+
+  List<Widget> _renderBlocks(bool showDate, bool showWeather) {
+    final visible = _order.where((id) => !_hidden.contains(id)).toList();
+    final widgets = <Widget>[];
+    for (int i = 0; i < visible.length; i++) {
+      final id = visible[i];
+      if (_half.contains(id) && i + 1 < visible.length && _half.contains(visible[i + 1])) {
+        widgets.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: _block(id, showDate, showWeather)),
+          const SizedBox(width: 8),
+          Expanded(child: _block(visible[i + 1], showDate, showWeather)),
+        ]));
+        i++;
+      } else if (_half.contains(id)) {
+        widgets.add(Row(children: [Expanded(child: _block(id, showDate, showWeather)), const SizedBox(width: 8), const Expanded(child: SizedBox())]));
+      } else {
+        widgets.add(_block(id, showDate, showWeather));
+      }
+      widgets.add(const SizedBox(height: 12));
+    }
+    return widgets;
   }
 
   @override
@@ -380,16 +395,15 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                         index: i,
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: _block(_order[i], showDate, showWeather),
+                          child: _half.contains(_order[i])
+                              ? Row(children: [Expanded(child: _block(_order[i], showDate, showWeather)), const SizedBox(width: 8), const Expanded(child: SizedBox())])
+                              : _block(_order[i], showDate, showWeather),
                         ),
                       ),
                   ],
                 )
               else
-                for (final id in _order) ...[
-                  _block(id, showDate, showWeather),
-                  const SizedBox(height: 12),
-                ],
+                ..._renderBlocks(showDate, showWeather),
               if (_editing)
                 OutlinedButton.icon(
                   onPressed: _showAddSheet,

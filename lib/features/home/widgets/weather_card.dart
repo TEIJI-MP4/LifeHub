@@ -103,7 +103,7 @@ class WeatherCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    for (final h in weather!.hourlyForecast.take(4))
+                    for (final h in weather!.hourlyForecast.take(3))
                       Column(children: [
                         Text('${h.time.hour}時', style: textTheme.bodySmall),
                         Text(h.weatherIcon, style: const TextStyle(fontSize: 20)),
