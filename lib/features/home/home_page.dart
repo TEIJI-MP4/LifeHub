@@ -331,7 +331,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        title: const Row(mainAxisSize: MainAxisSize.min, children: [Text('LifeHub'), SizedBox(width: 8), Text(appVersion, style: TextStyle(fontSize: 12, color: Colors.grey))]),
+        title: const Text('LifeHub'),
         actions: _editing
             ? [
                 IconButton.filled(

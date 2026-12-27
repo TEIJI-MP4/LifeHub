@@ -84,7 +84,7 @@ class SettingsPage extends StatelessWidget {
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        title: const Text('Settings'),
+        title: const Row(mainAxisSize: MainAxisSize.min, children: [Text('Settings'), SizedBox(width: 8), Text(appVersion, style: TextStyle(fontSize: 12, color: Colors.grey))]),
       ),
 
       body: ListView(
