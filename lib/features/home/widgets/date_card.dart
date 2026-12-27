@@ -50,9 +50,6 @@ class DateCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.center,
 
-            mainAxisAlignment:
-                MainAxisAlignment.center,
-
             children: [
               Text(
                 '今日',
