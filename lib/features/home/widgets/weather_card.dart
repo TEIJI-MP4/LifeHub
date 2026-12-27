@@ -29,7 +29,7 @@ class WeatherCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
 
           child: LayoutBuilder(builder: (context, constraints) {
-            final detailed = constraints.maxHeight > 190;
+            final detailed = constraints.maxHeight > 165;
             return Column(
             crossAxisAlignment:
                 CrossAxisAlignment.stretch,

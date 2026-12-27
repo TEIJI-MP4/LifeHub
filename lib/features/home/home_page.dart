@@ -213,8 +213,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   const scaleSteps = [0.5, 1.0, 1.5];
                   int wi = widthSteps.indexOf(_resizeStartWidth); if (wi < 0) wi = 2;
                   int si = scaleSteps.indexOf(_resizeStartScale); if (si < 0) si = 1;
-                  wi = (wi + (total.dx / 70).round()).clamp(0, 2);
-                  si = (si + (total.dy / 70).round()).clamp(0, 2);
+                  wi = (wi + (total.dx / 40).round()).clamp(0, 2);
+                  si = (si + (total.dy / 40).round()).clamp(0, 2);
                   setState(() {
                     _widths[id] = widthSteps[wi];
                     _heightScales[id] = scaleSteps[si];
@@ -318,18 +318,22 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   }
 
   List<Widget> _renderBlocks(bool showDate, bool showWeather) {
-    final visible = _order.where((id) => !_hidden.contains(id)).toList();
+    final remaining = _order.where((id) => !_hidden.contains(id)).toList();
     final widgets = <Widget>[];
-    int i = 0;
-    while (i < visible.length) {
+    while (remaining.isNotEmpty) {
       final row = <String>[];
       double sum = 0;
-      while (i < visible.length && sum + (_widths[visible[i]] ?? 1) <= 1.01) {
-        sum += _widths[visible[i]] ?? 1;
-        row.add(visible[i]);
-        i++;
+      // 先のウィジェットも見て、横に並べられるものは同じ行に入れる
+      for (final id in List.of(remaining)) {
+        final w = _widths[id] ?? 1;
+        if (sum + w <= 1.01) {
+          row.add(id);
+          sum += w;
+          remaining.remove(id);
+          if (sum >= 0.99) break;
+        }
       }
-      if (row.isEmpty) { row.add(visible[i]); i++; }
+      if (row.isEmpty) { row.add(remaining.removeAt(0)); sum = _widths[row.first] ?? 1; }
       widgets.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (int j = 0; j < row.length; j++) ...[
           if (j > 0) const SizedBox(width: 8),
