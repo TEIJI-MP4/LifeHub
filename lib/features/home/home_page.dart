@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../core/app_version.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../weather/models/weather_data.dart';
@@ -330,7 +331,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
-        title: const Text('LifeHub'),
+        title: const Row(mainAxisSize: MainAxisSize.min, children: [Text('LifeHub'), SizedBox(width: 8), Text(appVersion, style: TextStyle(fontSize: 12, color: Colors.grey))]),
         actions: _editing
             ? [
                 IconButton.filled(

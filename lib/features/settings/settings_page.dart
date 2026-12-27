@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import '../../core/app_version.dart';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -320,6 +321,8 @@ class SettingsPage extends StatelessWidget {
             ),
           ),
 
+          const SizedBox(height: 24),
+          const Center(child: Text('LifeHub $appVersion', style: TextStyle(color: Colors.grey))),
           const SizedBox(height: 80),
         ],
       ),
