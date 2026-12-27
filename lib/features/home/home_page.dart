@@ -371,7 +371,10 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
               ]
             : const [],
       ),
-      body: SingleChildScrollView(
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onLongPress: _editing ? null : () => setState(() => _editing = true),
+        child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -420,6 +423,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
               const SizedBox(height: 80),
             ],
           ),
+        ),
         ),
       ),
     );
