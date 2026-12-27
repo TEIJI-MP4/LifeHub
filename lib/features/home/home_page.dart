@@ -292,16 +292,14 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     switch (id) {
       case 'top':
         if (!showDate && !showWeather) return const SizedBox.shrink();
-        return SizedBox(
-          height: [148.0, _heights['date'] ?? 148.0, _heights['weather'] ?? 148.0].reduce((a, b) => a > b ? a : b) == 148.0 && (_heights.containsKey('date') || _heights.containsKey('weather')) ? [(_heights['date'] ?? 148.0), (_heights['weather'] ?? 148.0)].reduce((a, b) => a > b ? a : b) : [148.0, _heights['date'] ?? 148.0, _heights['weather'] ?? 148.0].reduce((a, b) => a > b ? a : b),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (showDate) Expanded(child: _editable('date', DateCard(onTap: _editing ? () {} : widget.onDateTap))),
-              if (showDate && showWeather) const SizedBox(width: 8),
-              if (showWeather) Expanded(child: _editable('weather', WeatherCard(onTap: _editing ? () {} : widget.onWeatherTap, weather: _weather))),
-            ],
-          ),
+        // 日付と天気はそれぞれ独立した高さを持つ（連動しない）
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (showDate) Expanded(child: SizedBox(height: _heights['date'] ?? 148, child: _editable('date', DateCard(onTap: _editing ? () {} : widget.onDateTap)))),
+            if (showDate && showWeather) const SizedBox(width: 8),
+            if (showWeather) Expanded(child: SizedBox(height: _heights['weather'] ?? 148, child: _editable('weather', WeatherCard(onTap: _editing ? () {} : widget.onWeatherTap, weather: _weather)))),
+          ],
         );
       case 'clock':
         return _hidden.contains('clock') ? const SizedBox.shrink() : _editable('clock', const ClockCard());

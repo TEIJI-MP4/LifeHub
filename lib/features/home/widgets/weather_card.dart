@@ -28,9 +28,11 @@ class WeatherCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
 
-          child: Column(
+          child: LayoutBuilder(builder: (context, constraints) {
+            final detailed = constraints.maxHeight > 190;
+            return Column(
             crossAxisAlignment:
-                CrossAxisAlignment.start,
+                CrossAxisAlignment.stretch,
 
             mainAxisAlignment:
                 MainAxisAlignment.center,
@@ -44,6 +46,7 @@ class WeatherCard extends StatelessWidget {
               const SizedBox(height: 8),
 
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     weather?.weatherIcon ?? '🌤️',
@@ -64,6 +67,7 @@ class WeatherCard extends StatelessWidget {
               const SizedBox(height: 4),
 
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment:
                     CrossAxisAlignment.baseline,
 
@@ -92,8 +96,26 @@ class WeatherCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (detailed && weather != null) ...[
+                const SizedBox(height: 12),
+                Text('最低 ${weather!.lowTemperature}° / 最高 ${weather!.highTemperature}°', textAlign: TextAlign.center, style: textTheme.bodyMedium),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    for (final h in weather!.hourlyForecast.take(4))
+                      Column(children: [
+                        Text('${h.time.hour}時', style: textTheme.bodySmall),
+                        Text(h.weatherIcon, style: const TextStyle(fontSize: 20)),
+                        Text('${h.temperature}°', style: textTheme.bodyMedium),
+                        Text('${h.precipitationProbability}%', style: textTheme.bodySmall),
+                      ]),
+                  ],
+                ),
+              ],
             ],
-          ),
+            );
+          }),
         ),
       ),
     );
